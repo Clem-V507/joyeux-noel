@@ -132,7 +132,7 @@ export async function lireDonnees(dossier) {
     membres.push({
       prenom: l.prenom, nom: l.nom.toLocaleUpperCase('fr'), surnom: l.surnom, generation: parseInt(l.generation) || 99, animal, type, trait,
       personnage: t.personnage || [l['type-de-personnage'], l.caracteristique].filter(Boolean).join(' '),
-      description: t.description || '', pelage: t.pelage, hauteur, corps: t.stature ? Math.round(t.stature) - (t.devant ? 5 : 0) : cm > 174 ? 172 : cm < 164 ? 166 : 169, silhouette: silhouette(l.corpulence),
+      description: t.description || '', pelage: t.pelage, decalage: t.decalage, hauteur, corps: t.stature ? Math.round(t.stature) - (t.devant ? 5 : 0) : cm > 174 ? 172 : cm < 164 ? 166 : 169, silhouette: silhouette(l.corpulence),
       image: fichier && await illustration(fichier),
     });
   }

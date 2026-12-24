@@ -10,7 +10,7 @@ Copier `exemple/` sous le nom `donnees/`, puis remplacer son contenu :
 - `textes.json` : le nom de personnage et la description de chaque membre. `titre` remplace le titre calculé.
 - `personnages/` : une illustration en pied par membre, nommée `prenom-nom.png`, sans accent, sur fond transparent. Sans illustration, le site dessine un personnage costumé avec les initiales du membre.
   Si un chapeau ou des bois faussent la taille d'un personnage, `yeux` dans `textes.json` donne la hauteur de ses yeux dans l'image (0 = haut, 1 = bas).
-  `stature` (en cm) règle la taille d'un personnage par rapport aux autres ; deux personnes de même taille reçoivent le même nombre. `devant: true` rapproche un personnage du premier rang, par exemple s'il tient un objet.
+  `stature` (en cm) règle la taille d'un personnage par rapport aux autres ; deux personnes de même taille reçoivent le même nombre. `devant: true` rapproche un personnage du premier rang, par exemple s'il tient un objet. `decalage` le pousse un peu à droite (ou à gauche, en négatif) quand un voisin cache son visage.
 - `fonds/` : des photos de salles, facultatives, qui s'ajoutent aux trois décors. Dans `textes.json`, `"fonds": { "salon": { "nom": "Chez nous", "sol": 0.7 } }` indique le nom affiché et la hauteur du sol (0 = haut, 1 = bas).
 
 Les décors et les illustrations ont été créés avec un générateur d'images, à partir de descriptions écrites. Une bonne description précise le visage, les cheveux, les lunettes, le sourire, la silhouette, le costume et la pose, et demande un fond transparent.

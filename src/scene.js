@@ -18,7 +18,7 @@ export function nomsDeFamille(membres) {
 /** Dans la police du titre, les minuscules sont de petites capitales : seule l'initiale est ornée. */
 export const orner = (nom) => nom.toLocaleLowerCase('fr').replace(/(^|[\s'’-])(\p{L})/gu, (_, a, b) => a + b.toLocaleUpperCase('fr'));
 
-export const FORMATS = { paysage: [1600, 1000], portrait: [1000, 1250] }; // image téléchargée
+export const FORMATS = { paysage: [1600, 1000], portrait: [1000, 960] }; // image téléchargée
 /** Dimensions du dessin pour une zone de l'écran : le petit côté vaut toujours environ 1000. */
 export const dimensions = (l, h) => {
   const a = Math.max(0.8, Math.min(3.2, l / h));
@@ -32,6 +32,28 @@ const REDUCTION = 0.98; // perspective légère : chaque rang vers le fond est �
 const MARGE = 0.07; // espace vide de chaque côté du groupe
 
 const flancs = (m, large) => (m.image ? [m.image.gauche * m.hauteur, (m.image.largeur - m.image.gauche) * m.hauteur] : [large / 2, large / 2]);
+
+/** Demi-largeurs du corps, à hauteur des bras, de part et d'autre des pieds. */
+function epaules(m) {
+  const { contour, gauche } = m.image, xs = contour.filter(([, y]) => y > 0.24 && y < 0.6).map(([x]) => x);
+  const borne = (v) => Math.max(48, Math.min(112, v * m.hauteur));
+  return xs.length ? [borne(gauche - Math.min(...xs)), borne(Math.max(...xs) - gauche)] : [80, 80];
+}
+
+/**
+ * Photo de groupe réaliste : deux rangs épaule contre épaule. Le rang du fond regarde entre les têtes de devant,
+ * à peine surélevé, si bien que tous les visages sont presque à la même hauteur.
+ */
+function photoSerree(devant, fond) {
+  const SERRE = 0.92, MONTEE = 32, LOIN = 0.98;
+  const xs = [0];
+  for (let i = 1; i < devant.length; i++) xs.push(xs[i - 1] + SERRE * (epaules(devant[i - 1])[1] + epaules(devant[i])[0]));
+  const creux = xs.slice(1).map((x, i) => (x + xs[i]) / 2);
+  // un nombre pair laisse le milieu au couple de devant ; sinon quelqu'un se tient entre les deux
+  const c = (creux.length - 1) / 2;
+  const libres = creux.map((x, i) => ({ x, d: Math.abs(i - c) })).filter((q) => fond.length % 2 || q.d > 0).sort((a, b) => a.d - b.d || a.x - b.x).slice(0, fond.length);
+  return [...fond.map((m, i) => ({ m, x: libres[i].x + (m.decalage || 0), y: -MONTEE, e: LOIN })).sort((a, b) => a.x - b.x), ...devant.map((m, i) => ({ m, x: xs[i], y: 0, e: 1 }))];
+}
 
 /** k places symétriques autour du centre, sur des colonnes entières ou décalées d'une demie. */
 function places(k, demi) {
@@ -58,8 +80,21 @@ export function composer(membres, W, H) {
   const couple = ['pere-noel', 'mere-noel'].map((t) => gens.find((m) => m.type === t));
   const duo = couple.every(Boolean) ? couple : [];
   const taille = Math.max(haut, ...gens.map((m) => m.hauteur));
+  // les plus grands au fond ; à taille égale, les bois et les aînés d'abord
+  const tri = gens.filter((m) => !duo.includes(m)).sort((a, b) => (b.corps - a.corps) || (b.type === 'renne') - (a.type === 'renne') || a.generation - b.generation);
+  // les aînés au centre, les sauvages au bord
+  const duCentre = (a, b) => (a.trait === 'sauvage') - (b.trait === 'sauvage') || a.generation - b.generation;
+  let groupe = [], avant = 0;
+  if (duo.length && gens.every((m) => m.image) && n <= 13) {
+    avant = 2 * Math.ceil((n + 1) / 4); // rang de devant pair, le couple au milieu
+    if (n <= 3) avant = 2;
+    const cote = tri.slice(n - avant).sort(duCentre);
+    const devant = [...duo];
+    cote.forEach((m, i) => (i % 2 ? devant.unshift(m) : devant.push(m)));
+    groupe = photoSerree(devant, tri.slice(0, n - avant).sort(duCentre));
+  }
   let choix = null;
-  for (let r = n > 5 ? 2 : 1; r <= Math.min(4, n); r++) for (const t of repartitions(n, r)) for (const demi of duo.length ? [true] : [true, false]) {
+  if (!groupe.length) for (let r = n > 5 ? 2 : 1; r <= Math.min(4, n); r++) for (const t of repartitions(n, r)) for (const demi of duo.length ? [true] : [true, false]) {
     // une colonne décalée d'une demie est toujours paire : le groupe reste symétrique
     const cols = t.map((k, i) => ((r - 1 - i) % 2 === 0) === demi);
     if (t.some((k, i) => cols[i] && k % 2) || (duo.length && t[r - 1] < 2)) continue;
@@ -71,27 +106,27 @@ export function composer(membres, W, H) {
   }
   if (choix) {
     const r = choix.xs.length;
-    // le père et la mère Noël devant, au centre ; puis les plus grands au fond
-    const tri = gens.filter((m) => !duo.includes(m)).sort((a, b) => (b.corps - a.corps) || (b.type === 'renne') - (a.type === 'renne') || a.generation - b.generation);
-    const groupe = [];
+    // le père et la mère Noël devant, au centre
     choix.xs.forEach((xs, i) => {
       const devant = i === r - 1;
       const rang = tri.splice(0, xs.length - (devant ? duo.length : 0));
-      // les aînés au centre, les sauvages au bord
-      rang.sort((a, b) => (a.trait === 'sauvage') - (b.trait === 'sauvage') || a.generation - b.generation);
+      rang.sort(duCentre);
       if (devant) rang.unshift(...duo);
       const e = REDUCTION ** (r - 1 - i);
       rang.map((m, j) => ({ m, x: xs[j] * large, y: -(r - 1 - i) * recul, e })).sort((a, b) => a.x - b.x).forEach((q) => groupe.push(q));
     });
+    avant = choix.xs[r - 1].length;
+  }
+  if (groupe.length) {
     // largeur réelle du groupe : il est centré et garde la même marge des deux côtés
     const g = Math.min(...groupe.map((q) => q.x - flancs(q.m, large)[0] * q.e)), d = Math.max(...groupe.map((q) => q.x + flancs(q.m, large)[1] * q.e));
-    const s = Math.min(1.4, (W * (1 - 2 * MARGE)) / (d - g), dispo / Math.max(...groupe.map((q) => Math.max(haut, q.m.hauteur) * q.e - q.y)));
-    choix.s = s;
-    choix.devant = groupe.slice(-choix.xs[r - 1].length).map((q) => W / 2 + (q.x - (g + d) / 2) * s);
+    const s = Math.min(1.7, (W * (1 - 2 * (W / H < 1.8 ? 0.05 : MARGE))) / (d - g), dispo / Math.max(...groupe.map((q) => Math.max(haut, q.m.hauteur) * q.e - q.y)));
+    choix = { s };
+    choix.devant = groupe.slice(-avant).map((q) => W / 2 + (q.x - (g + d) / 2) * s);
     groupe.forEach((q) => place.push({ m: q.m, x: W / 2 + (q.x - (g + d) / 2) * s, y: bas + q.y * s, s: s * q.e }));
   }
   if (chats.length) {
-    const s = (choix?.s ?? 1.25) * (choix && large < 262 ? 0.86 : 0.94);
+    const s = (choix?.s ?? 1.25) * (choix && large < 262 ? 0.7 : 0.94);
     let xs = [];
     if (choix) {
       const { devant } = choix, pas = large * choix.s;

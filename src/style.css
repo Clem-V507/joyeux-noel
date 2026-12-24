@@ -14,7 +14,7 @@ button { font: inherit; cursor: pointer; }
 #titre .noms { color: #f8c95c; font: 900 .84em/1.16 'Cinzel Decorative', Georgia, serif; }
 #titre .nom { white-space: nowrap; margin-inline: .16em; word-spacing: .12em; }
 /* le décor couvre toute la première page ; le groupe se tient entre le titre et les boutons */
-.cadre { position: relative; flex: 1 1 auto; display: flex; min-height: max(300px, 100vw / 3.6); max-height: 104vw; }
+.cadre { position: relative; flex: 1 1 auto; display: flex; min-height: max(300px, 100vw / 3.6); max-height: 68vw; }
 #scene { position: relative; flex: 1; }
 #scene svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; user-select: none; -webkit-user-select: none; }
 .outils { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 12px clamp(28px, 6vw, 96px) 28px; }
@@ -82,16 +82,20 @@ dialog img { display: block; max-width: 100%; max-height: 62vh; margin: 14px aut
 @keyframes lueur { from { opacity: .5; } to { opacity: 1; } }
 @keyframes neige { from { transform: translate(-8px, -10px); } to { transform: translate(10px, 16px); } }
 
+/* tablette tenue droite : même rapport entre le titre et le groupe que sur téléphone */
+@media (orientation: portrait) {
+  #titre { padding-bottom: 8px; }
+  .cadre { min-height: 0; flex-basis: 60vw; max-height: 60vw; }
+}
 @media (max-width: 760px) {
   .fonds { grid-auto-columns: minmax(0, 1fr); gap: 10px; }
   #titre { padding-bottom: 14px; }
-  .cadre { max-height: 88vw; }
+  .cadre { min-height: 0; flex-basis: 66vw; max-height: 66vw; }
   #fleche { right: 10px; bottom: 20px; width: 50px; height: 50px; }
 }
 /* petits téléphones : tout tient sur un écran, la flèche reste à côté du bouton */
 @media (max-width: 760px) and (max-height: 700px) {
   #titre { padding-block: 20px 6px; }
-  .cadre { min-height: 300px; }
   .outils { gap: 12px; padding-bottom: 20px; }
   #fleche { bottom: 16px; }
 }
