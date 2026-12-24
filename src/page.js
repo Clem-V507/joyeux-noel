@@ -62,11 +62,13 @@ function masquerBulle() {
   $('scene').classList.remove('choix');
   $('bulle').hidden = true;
 }
+let secours;
 function defiler(el, block) {
+  clearTimeout(secours);
   const avant = el.getBoundingClientRect().top;
   el.scrollIntoView({ behavior: calme.matches ? 'auto' : 'smooth', block });
   // certains navigateurs intégrés aux applications ignorent le défilement animé : on y va alors directement
-  setTimeout(() => { if (Math.abs(el.getBoundingClientRect().top - avant) < 4) el.scrollIntoView({ behavior: 'auto', block }); }, 350);
+  secours = setTimeout(() => { if (Math.abs(el.getBoundingClientRect().top - avant) < 4) el.scrollIntoView({ behavior: 'auto', block }); }, 350);
 }
 function ouvrirCarte(i) {
   masquerBulle();
