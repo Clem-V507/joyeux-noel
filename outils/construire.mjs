@@ -26,6 +26,7 @@ if (!clair) {
 
 const police = (f) => `url(data:font/woff2;base64,${lire('node_modules/' + f).toString('base64')}) format('woff2')`;
 const css = `@font-face{font-family:'Berkshire Swash';src:${police('@fontsource/berkshire-swash/files/berkshire-swash-latin-400-normal.woff2')};font-display:swap}
+@font-face{font-family:'Cinzel Decorative';font-weight:900;src:${police('@fontsource/cinzel-decorative/files/cinzel-decorative-latin-900-normal.woff2')};font-display:swap}
 @font-face{font-family:'Nunito Variable';font-weight:200 1000;src:${police('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2')};font-display:swap}
 ${lire('src/style.css')}`;
 const js = (await build({ entryPoints: [path.join(racine, 'src/page.js')], bundle: true, format: 'iife', target: 'es2022', write: false, charset: 'utf8' })).outputFiles[0].text;

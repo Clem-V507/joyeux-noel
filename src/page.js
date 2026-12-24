@@ -1,6 +1,6 @@
 import { dessiner, esc } from './personnages.js';
-import { decorsLivres, dessinerDecor } from './decors.js';
-import { composer, dimensions, nomsDeFamille, FORMATS } from './scene.js';
+import { decorsLivres, dessinerDecor, fondu, teintes } from './decors.js';
+import { composer, dimensions, nomsDeFamille, orner, FORMATS } from './scene.js';
 import { dechiffrer } from './chiffre.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,18 +19,27 @@ function groupe(id, W, H) {
 
 const svg = (W, H, contenu, attr = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" ${attr}>${contenu}</svg>`;
 
+/** Dessine le décor et accorde la couleur de la page à ses bords. */
+function decor() {
+  const [haut, bas] = teintes(fond, W, H), page = document.documentElement.style;
+  page.setProperty('--haut', haut);
+  page.setProperty('--bas', bas);
+  document.querySelector('meta[name=theme-color]').content = haut;
+  return dessinerDecor(fond, W, H, 'd') + fondu(fond, W, H, 'f');
+}
+
 function afficherScene() {
   const zone = $('scene').getBoundingClientRect();
   const [w, h] = dimensions(zone.width, zone.height);
   if (W && Math.abs(w / h / (W / H) - 1) < 0.02) return;
   [W, H] = [w, h];
-  $('scene').innerHTML = svg(W, H, `<g id="decor">${dessinerDecor(fond, W, H, 'd')}</g>${groupe('p', W, H)}`, `role="group" aria-label="La photo de famille" preserveAspectRatio="xMidYMax slice"`);
+  $('scene').innerHTML = svg(W, H, `<g id="decor">${decor()}</g>${groupe('p', W, H)}`, `role="group" aria-label="La photo de famille" preserveAspectRatio="xMidYMax slice"`);
   masquerBulle();
 }
 
 function choisirFond(f) {
   fond = f;
-  document.getElementById('decor').innerHTML = dessinerDecor(f, W, H, 'd');
+  document.getElementById('decor').innerHTML = decor();
   for (const b of $('fonds').children) b.setAttribute('aria-pressed', b.dataset.id === f.id);
 }
 
@@ -110,13 +119,13 @@ async function fabriquerImage() {
   const portrait = W < H;
   const [L, HI] = FORMATS[portrait ? 'portrait' : 'paysage'];
   const e = 2, marge = 40;
-  await Promise.all([document.fonts.load('60px "Berkshire Swash"'), document.fonts.load('900 13px "Nunito Variable"')]).catch(() => {});
+  await Promise.all([document.fonts.load('60px "Berkshire Swash"'), document.fonts.load('900 60px "Cinzel Decorative"')]).catch(() => {});
   const cv = document.createElement('canvas');
   const x = cv.getContext('2d');
   // titre : lignes coupées entre les mots, jamais dans un nom composé
-  const taille = portrait ? 60 : 66;
-  const police = (m) => { x.font = m.nom ? `900 ${taille * 0.86}px "Nunito Variable", sans-serif` : `${taille}px "Berkshire Swash", Georgia, serif`; };
-  const mots = donnees.titre ? donnees.titre.split(' ').map((t) => ({ t })) : ['Joyeux', 'Noël', 'à', 'toute', 'la', 'famille'].map((t) => ({ t })).concat(nomsDeFamille(donnees.membres).map((t) => ({ t, nom: true })), { t: '!' });
+  const taille = portrait ? 72 : 80;
+  const police = (m) => { x.font = m.nom ? `900 ${taille * 0.84}px "Cinzel Decorative", Georgia, serif` : `${taille}px "Berkshire Swash", Georgia, serif`; };
+  const mots = donnees.titre ? donnees.titre.split(' ').map((t) => ({ t })) : ['Joyeux', 'Noël', 'à', 'toute', 'la', 'famille'].map((t) => ({ t })).concat(nomsDeFamille(donnees.membres).map((t) => ({ t: orner(t), nom: true })), { t: '!' });
   const esp = (a, b) => (a.nom || b.nom ? taille * 0.46 : taille * 0.26);
   for (const m of mots) { police(m); m.l = x.measureText(m.t).width; }
   const couper = (max) => {
@@ -139,27 +148,21 @@ async function fabriquerImage() {
   cv.width = L * e;
   cv.height = (haut + HI) * e;
   x.scale(e, e);
-  x.fillStyle = '#0f3b30';
+  x.fillStyle = teintes(fond, L, HI)[0];
   x.fillRect(0, 0, cv.width, cv.height);
   x.textBaseline = 'alphabetic';
   lignes.forEach((li, n) => {
     const larg = li.reduce((s, m, i) => s + m.l + (i ? esp(li[i - 1], m) : 0), 0);
     let px = (L - larg) / 2;
-    li.forEach((m, i) => { if (i) px += esp(li[i - 1], m); x.fillStyle = m.nom ? '#f0b840' : '#fff8ea'; police(m); x.fillText(m.t, px, marge + taille * 0.85 + n * taille * 1.16); px += m.l; });
+    li.forEach((m, i) => { if (i) px += esp(li[i - 1], m); x.fillStyle = m.nom ? '#f8c95c' : '#fff8ea'; police(m); x.fillText(m.t, px, marge + taille * 0.85 + n * taille * 1.16); px += m.l; });
   });
-  const image = await charger(URL.createObjectURL(new Blob([svg(L, HI, dessinerDecor(fond, L, HI, 'd') + groupe('p', L, HI), `width="${L * e}" height="${HI * e}"`)], { type: 'image/svg+xml' })));
+  const image = await charger(URL.createObjectURL(new Blob([svg(L, HI, dessinerDecor(fond, L, HI, 'd') + fondu(fond, L, HI, 'f') + groupe('p', L, HI), `width="${L * e}" height="${HI * e}"`)], { type: 'image/svg+xml' })));
   const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
   // Safari dessine parfois le SVG avant d'avoir décodé les photos qu'il contient : on redessine.
   for (let i = 0; i < (safari ? 4 : 1); i++) {
     if (i) await new Promise((r) => setTimeout(r, 250));
     x.drawImage(image, 0, haut, L, HI);
   }
-  // le haut du décor se fond dans la couleur du titre, comme à l'écran
-  const fondu = x.createLinearGradient(0, haut, 0, haut + 90);
-  fondu.addColorStop(0, '#0f3b30');
-  fondu.addColorStop(1, '#0f3b3000');
-  x.fillStyle = fondu;
-  x.fillRect(0, haut - 1, L, 92);
   return new Promise((ok, ko) => cv.toBlob((b) => (b ? ok(b) : ko(new Error('image vide'))), 'image/png'));
 }
 async function telecharger() {
@@ -197,7 +200,7 @@ function demarrer(d) {
   fonds = [...(d.fonds || []), ...decorsLivres()];
   fond = fonds.find((f) => f.id === d.fondInitial) || fonds[0];
   const noms = nomsDeFamille(d.membres);
-  $('titre').innerHTML = d.titre ? esc(d.titre) : `Joyeux Noël à toute la famille <span class="noms">${noms.map((n) => `<span class="nom">${esc(n)}</span>`).join(' ')}</span> !`;
+  $('titre').innerHTML = d.titre ? esc(d.titre) : `Joyeux Noël à toute la famille <span class="noms">${noms.map((n) => `<span class="nom">${esc(orner(n))}</span>`).join(' ')}</span> !`;
   document.title = d.titre || `Joyeux Noël à toute la famille ${noms.join(' ')} !`;
   $('fonds').innerHTML = fonds.map((f, i) => `<button type="button" data-id="${esc(f.id)}" aria-pressed="${f === fond}">${svg(1600, 1000, dessinerDecor(f, 1600, 1000, 'v' + i), 'aria-hidden="true"')}<span>${esc(f.nom)}</span></button>`).join('');
   $('accueil').hidden = true;

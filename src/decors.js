@@ -61,3 +61,16 @@ export function dessinerDecor(fond, W, H, id) {
   // photo de salle : jamais modifiée, le sapin, la neige et la guirlande passent par-dessus
   return image(fond, W, H, id) + sapin(W * 0.09, H * SOL + 50, H * 0.58) + flocons(W, H * 0.9, 46) + guirlande(W);
 }
+
+/** Couleurs du haut et du bas du décor : la page les reprend autour de la photo. */
+export const teintes = (fond, W, H) => { const { haut, bas } = fond.paysage ? (W > H ? fond.paysage : fond.portrait) : fond; return [haut, bas]; };
+
+/** Fondu très progressif du décor vers ces couleurs. Il passe derrière les personnages. */
+export function fondu(fond, W, H, id) {
+  const bande = (n, couleur, y, h, versLeBas) => {
+    const arrets = Array.from({ length: 13 }, (_, i) => { const t = i / 12; return `<stop offset="${f(t * 100)}%" stop-color="${couleur}" stop-opacity="${((1 + Math.cos(Math.PI * t)) / 2).toFixed(3)}"/>`; }).join('');
+    return `<linearGradient id="${id}${n}" x1="0" x2="0" y1="${versLeBas ? 0 : 1}" y2="${versLeBas ? 1 : 0}">${arrets}</linearGradient><rect x="-2" y="${f(y)}" width="${W + 4}" height="${f(h)}" fill="url(#${id}${n})"/>`;
+  };
+  const [haut, bas] = teintes(fond, W, H);
+  return bande('h', haut, -2, H * 0.42, true) + bande('b', bas, H * 0.74, H * 0.26 + 2, false);
+}

@@ -91,9 +91,20 @@ async function illustration(fichier) {
   };
 }
 
+/** Couleur moyenne d'une bande du décor, assombrie s'il le faut pour qu'un texte clair y reste lisible. */
+async function teinte(data, info, y, h) {
+  const bande = { left: 0, top: Math.floor(info.height * y), width: info.width, height: Math.floor(info.height * h) };
+  const { channels } = await sharp(await sharp(data).extract(bande).png().toBuffer()).stats(); // stats() ignore extract()
+  const lin = channels.slice(0, 3).map((c) => (c.mean / 255) ** 2.2);
+  const clarte = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  const k = Math.min(1, 0.045 / clarte);
+  return '#' + lin.map((v) => Math.round(255 * (v * k) ** (1 / 2.2)).toString(16).padStart(2, '0')).join('');
+}
+
 export async function lireFond(fichier, qualite = 78) {
   const { data, info } = await sharp(fichier).rotate().resize(2000, 2000, { fit: 'inside', withoutEnlargement: true }).toBuffer({ resolveWithObject: true });
-  return { largeur: info.width, hauteur: info.height, src: await jpeg(sharp(data), qualite) };
+  const [haut, bas] = await Promise.all([[0, 0.07], [0.9, 0.1]].map(([y, h]) => teinte(data, info, y, h)));
+  return { largeur: info.width, hauteur: info.height, haut, bas, src: await jpeg(sharp(data), qualite) };
 }
 
 export async function lireDonnees(dossier) {
@@ -115,13 +126,13 @@ export async function lireDonnees(dossier) {
     const cm = taille(l.taille, parseFloat(l.age), animal);
     // Âge, taille et corpulence ne sont pas publiés : seules des cotes de dessin arrondies le sont.
     // Les écarts de taille entre adultes sont resserrés, pour un groupe harmonieux ; les enfants restent plus petits.
-    const adouci = cm < 145 ? cm : 169 + (cm - 169) * 0.1;
+    const adouci = cm < 145 ? cm : 169; // tous les adultes et adolescents ont les yeux à la même hauteur
     // `yeux` : hauteur des yeux dans l'illustration (0 = haut). Elle évite qu'un chapeau ou des bois faussent la taille.
     const hauteur = Math.round(type === 'chat' ? 175 + cm : fichier ? (adouci * 2.62) / (1 - (t.yeux ?? 0.14)) : Math.max(330, adouci * 2.62));
     membres.push({
       prenom: l.prenom, nom: l.nom.toLocaleUpperCase('fr'), surnom: l.surnom, generation: parseInt(l.generation) || 99, animal, type, trait,
       personnage: t.personnage || [l['type-de-personnage'], l.caracteristique].filter(Boolean).join(' '),
-      description: t.description || '', pelage: t.pelage, hauteur, corps: Math.round(adouci / 3), silhouette: silhouette(l.corpulence),
+      description: t.description || '', pelage: t.pelage, hauteur, corps: cm > 174 ? 1 : cm < 164 ? -1 : 0, silhouette: silhouette(l.corpulence),
       image: fichier && await illustration(fichier),
     });
   }
