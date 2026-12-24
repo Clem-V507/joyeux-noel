@@ -299,7 +299,7 @@ function chat(m, id) {
     : tr === 'calin'
       ? `${coeur(0, -H * 0.2, 2.7, '#e2394d', 4)}${patteHaute(-1, -46, -H * 0.13, 62)}${patteHaute(1, 46, -H * 0.13, -62)}<g class="zzz">${coeur(-w * 0.95, -H * 0.72, 1.1)}${coeur(-w * 1.12, -H * 0.9, 0.75)}</g>`
       : `${boule(-w * 0.4, -H * 0.3, '#e2394d')}${boule(w * 0.35, -H * 0.31, OR)}${boule(0, -36, '#7fd0e8')}`;
-  return `<ellipse cx="0" cy="-1" rx="${f1(w + 12)}" ry="11" fill="#1a0b18" opacity=".28"/><g class="souffle ${zin ? 'agite' : ''}"><g transform="rotate(${zin ? -5 : 0})"><path d="${queue}" fill="none" stroke="${TRAIT}" stroke-width="28" stroke-linecap="round"/><path d="${queue}" fill="none" stroke="${pel}" stroke-width="20" stroke-linecap="round"/>${pattes}${corps}${capuche}${oreilles}${visage(m, id, 0, cy + 4, rx, ry)}${etoile(zin ? 8 : 0, cy - 84, 21, OR, zin ? 22 : 0)}${devant}</g></g>`;
+  return `<ellipse cx="0" cy="-1" rx="${f1(w + 12)}" ry="11" fill="#1a0b18" opacity=".28"/><g class="souffle"><g transform="rotate(${zin ? -5 : 0})"><path d="${queue}" fill="none" stroke="${TRAIT}" stroke-width="28" stroke-linecap="round"/><path d="${queue}" fill="none" stroke="${pel}" stroke-width="20" stroke-linecap="round"/>${pattes}${corps}${capuche}${oreilles}${visage(m, id, 0, cy + 4, rx, ry)}${etoile(zin ? 8 : 0, cy - 84, 21, OR, zin ? 22 : 0)}${devant}</g></g>`;
 }
 
 /** Personnage illustré : une image détourée, et son contour pour le survol et les clics. */
@@ -308,7 +308,7 @@ function illustre(m, id) {
   const H = m.hauteur, k = H; // l'image est décrite pour une hauteur de 1
   const d = contour.map(([x, y], i) => `${i ? 'L' : 'M'}${p((x - gauche) * k, (y - 1) * k)}`).join('') + 'Z';
   const pied = m.type === 'chat' ? 0.3 : 0.17;
-  return `<radialGradient id="${id}o"><stop offset="0" stop-color="#12060f" stop-opacity=".62"/><stop offset=".55" stop-color="#12060f" stop-opacity=".34"/><stop offset="1" stop-color="#12060f" stop-opacity="0"/></radialGradient><ellipse cx="0" cy="-5" rx="${f1(H * pied * 1.3)}" ry="${f1(H * 0.034)}" fill="url(#${id}o)"/><g class="souffle${m.trait === 'zinzin' ? ' agite' : ''}"><image href="${esc(src)}" x="${f1(-gauche * k)}" y="${f1(-H)}" width="${f1(largeur * k)}" height="${f1(H)}" preserveAspectRatio="none"/><path class="contour" d="${d}" fill="#000" fill-opacity="0"/></g>`;
+  return `<radialGradient id="${id}o"><stop offset="0" stop-color="#12060f" stop-opacity=".62"/><stop offset=".55" stop-color="#12060f" stop-opacity=".34"/><stop offset="1" stop-color="#12060f" stop-opacity="0"/></radialGradient><ellipse cx="0" cy="-5" rx="${f1(H * pied * 1.3)}" ry="${f1(H * 0.034)}" fill="url(#${id}o)"/><g class="souffle"><image href="${esc(src)}" x="${f1(-gauche * k)}" y="${f1(-H)}" width="${f1(largeur * k)}" height="${f1(H)}" preserveAspectRatio="none"/><path class="contour" d="${d}" fill="#000" fill-opacity="0"/></g>`;
 }
 
 export const dessiner = (m, id) => (m.image ? illustre(m, id) : m.type === 'chat' ? chat(m, id) : humain(m, id));

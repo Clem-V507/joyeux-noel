@@ -18,13 +18,16 @@ export function nomsDeFamille(membres) {
 export const FORMATS = { paysage: [1600, 1000], portrait: [1000, 1250] }; // image téléchargée
 /** Dimensions du dessin pour une zone de l'écran : le petit côté vaut toujours environ 1000. */
 export const dimensions = (l, h) => {
-  const a = Math.max(0.8, Math.min(2.6, l / h));
+  const a = Math.max(0.8, Math.min(3.2, l / h));
   return a >= 1 ? [Math.round(1000 * a), 1000] : [1000, Math.round(1000 / a)];
 };
 export const SOL = 0.57; // ligne où le mur rejoint le sol, commune à tous les fonds
-// Encombrement d'un personnage : décalage vertical entre deux rangs, hauteur maximale, largeur.
-const DESSINES = { recul: 150, haut: 560, large: 262 };
-const ILLUSTRES = { recul: 106, haut: 565, large: 205 };
+// Encombrement d'un personnage : hauteur maximale et largeur.
+const DESSINES = { haut: 560, large: 262 };
+const ILLUSTRES = { haut: 565, large: 205 };
+// Perspective : chaque rang vers le fond est plus petit que le précédent et posé un peu plus haut.
+const perspective = (rangs) => (rangs > 2 ? { reduction: 0.9, recul: 126 } : { reduction: 0.85, recul: 112 });
+const montee = (i, { reduction, recul }) => (recul * (1 - reduction ** i)) / (1 - reduction);
 
 function repartir(n, r) {
   const t = Array(r).fill(Math.floor(n / r));
@@ -39,7 +42,7 @@ export function composer(membres, W, H) {
   const gens = membres.filter((m) => m.type !== 'chat');
   const chats = membres.filter((m) => m.type === 'chat');
   const n = gens.length;
-  const { recul: RECUL, haut: TETE, large } = n && gens.every((m) => m.image) ? ILLUSTRES : DESSINES;
+  const { haut, large } = n && gens.every((m) => m.image) ? ILLUSTRES : DESSINES;
   const place = [];
   const bas = H - (chats.length ? 74 : 44);
   let choix = null;
@@ -51,7 +54,7 @@ export function composer(membres, W, H) {
     const tous = xs.flat();
     const min = Math.min(...tous), max = Math.max(...tous);
     const pas = (W * 0.965) / (max - min + 1);
-    const s = Math.min(1.4, pas / large, (H * (W < H ? 0.9 : 0.86)) / (TETE + (r - 1) * RECUL));
+    const s = Math.min(1.4, pas / large, (H * (W < H ? 0.9 : 0.86)) / Math.max(...rangs.map((_, i) => montee(i, perspective(r)) + haut * perspective(r).reduction ** i)));
     if (!choix || s > choix.s * 1.02) choix = { s, xs: xs.map((l) => l.map((x) => x - (min + max) / 2)), pas: Math.min(pas, large * 1.26 * s), rangs };
   }
   if (choix) {
@@ -63,8 +66,9 @@ export function composer(membres, W, H) {
       const xs = [...choix.xs[r]].sort((a, b) => Math.abs(a) - Math.abs(b) || a - b);
       // les aînés au centre, les sauvages au bord
       rang.sort((a, b) => (a.trait === 'sauvage') - (b.trait === 'sauvage') || a.generation - b.generation);
-      const y = bas - (choix.rangs.length - 1 - r) * RECUL * choix.s;
-      rang.map((m, j) => ({ m, x: W / 2 + xs[j] * choix.pas, y, s: choix.s })).sort((a, b) => a.x - b.x).forEach((q) => place.push(q));
+      const p = perspective(choix.rangs.length), fond = choix.rangs.length - 1 - r;
+      const y = bas - montee(fond, p) * choix.s, s = choix.s * p.reduction ** fond;
+      rang.map((m, j) => ({ m, x: W / 2 + xs[j] * choix.pas, y, s })).sort((a, b) => a.x - b.x).forEach((q) => place.push(q));
     });
   }
   if (chats.length) {
