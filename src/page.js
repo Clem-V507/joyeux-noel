@@ -123,7 +123,7 @@ async function fabriquerImage() {
   const cv = document.createElement('canvas');
   const x = cv.getContext('2d');
   // titre : lignes coupées entre les mots, jamais dans un nom composé
-  const taille = portrait ? 72 : 80;
+  const taille = portrait ? 62 : 66;
   const police = (m) => { x.font = m.nom ? `900 ${taille * 0.84}px "Cinzel Decorative", Georgia, serif` : `${taille}px "Berkshire Swash", Georgia, serif`; };
   const mots = donnees.titre ? donnees.titre.split(' ').map((t) => ({ t })) : ['Joyeux', 'Noël', 'à', 'toute', 'la', 'famille'].map((t) => ({ t })).concat(nomsDeFamille(donnees.membres).map((t) => ({ t: orner(t), nom: true })), { t: '!' });
   const esp = (a, b) => (a.nom || b.nom ? taille * 0.46 : taille * 0.26);
@@ -144,7 +144,7 @@ async function fabriquerImage() {
     if (essai.length > lignes.length) break;
     lignes = essai;
   }
-  const haut = marge + lignes.length * taille * 1.16;
+  const haut = marge + lignes.length * taille * 1.16 + 30;
   cv.width = L * e;
   cv.height = (haut + HI) * e;
   x.scale(e, e);

@@ -27,8 +27,8 @@ export const dimensions = (l, h) => {
 export const SOL = 0.57; // ligne où le mur rejoint le sol, commune à tous les fonds
 // Encombrement d'un personnage dessiné ou illustré : hauteur maximale et écart entre deux voisins.
 const DESSINES = { haut: 600, large: 262, recul: 122 };
-const ILLUSTRES = { haut: 0, large: 205, recul: 92 };
-const REDUCTION = 0.955; // perspective légère : chaque rang vers le fond est à peine plus petit
+const ILLUSTRES = { haut: 0, large: 205, recul: 82 };
+const REDUCTION = 0.98; // perspective légère : chaque rang vers le fond est à peine plus petit
 const MARGE = 0.07; // espace vide de chaque côté du groupe
 
 const flancs = (m, large) => (m.image ? [m.image.gauche * m.hauteur, (m.image.largeur - m.image.gauche) * m.hauteur] : [large / 2, large / 2]);

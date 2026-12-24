@@ -126,13 +126,13 @@ export async function lireDonnees(dossier) {
     const cm = taille(l.taille, parseFloat(l.age), animal);
     // Âge, taille et corpulence ne sont pas publiés : seules des cotes de dessin arrondies le sont.
     // Les écarts de taille entre adultes sont resserrés, pour un groupe harmonieux ; les enfants restent plus petits.
-    const adouci = cm < 145 ? cm : 169; // tous les adultes et adolescents ont les yeux à la même hauteur
+    const adouci = cm < 145 ? cm : t.stature || 169; // `stature` règle les tailles relatives ; sans elle, tout le monde a la même
     // `yeux` : hauteur des yeux dans l'illustration (0 = haut). Elle évite qu'un chapeau ou des bois faussent la taille.
     const hauteur = Math.round(type === 'chat' ? 175 + cm : fichier ? (adouci * 2.62) / (1 - (t.yeux ?? 0.14)) : Math.max(330, adouci * 2.62));
     membres.push({
       prenom: l.prenom, nom: l.nom.toLocaleUpperCase('fr'), surnom: l.surnom, generation: parseInt(l.generation) || 99, animal, type, trait,
       personnage: t.personnage || [l['type-de-personnage'], l.caracteristique].filter(Boolean).join(' '),
-      description: t.description || '', pelage: t.pelage, hauteur, corps: cm > 174 ? 1 : cm < 164 ? -1 : 0, silhouette: silhouette(l.corpulence),
+      description: t.description || '', pelage: t.pelage, hauteur, corps: t.stature ? Math.round(t.stature / 2) : cm > 174 ? 86 : cm < 164 ? 83 : 84, silhouette: silhouette(l.corpulence),
       image: fichier && await illustration(fichier),
     });
   }
