@@ -54,7 +54,7 @@ export function composer(membres, W, H) {
   const n = gens.length;
   const { haut, large, recul } = n && gens.every((m) => m.image) ? ILLUSTRES : DESSINES;
   const place = [];
-  const bas = H * (chats.length ? 0.885 : 0.92), dispo = bas - H * 0.1;
+  const bas = H * (chats.length ? 0.885 : 0.92), dispo = bas - H * 0.015;
   const couple = ['pere-noel', 'mere-noel'].map((t) => gens.find((m) => m.type === t));
   const duo = couple.every(Boolean) ? couple : [];
   const taille = Math.max(haut, ...gens.map((m) => m.hauteur));
@@ -66,7 +66,7 @@ export function composer(membres, W, H) {
     const xs = t.map((k, i) => places(k, cols[i]));
     const portee = Math.max(...xs.flat().map(Math.abs));
     const s = Math.min(1.4, (W * (1 - 2 * MARGE)) / ((2 * portee + 1.15) * large), dispo / (taille + recul * (r - 1)));
-    const note = s * (1 - 0.01 * portee) + t[r - 1] * 1e-4;
+    const note = s * (1 - 0.01 * portee) * (1 - 0.04 * r) + t[r - 1] * 1e-4;
     if (!choix || note > choix.note) choix = { note, s, xs };
   }
   if (choix) {

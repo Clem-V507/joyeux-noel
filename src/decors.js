@@ -51,26 +51,28 @@ export const flocons = (W, H, n, graine = 7) => {
 export const decorsLivres = () => window.DECORS || [];
 
 /** Image de fond, agrandie juste assez pour couvrir le cadre avec sa ligne de sol alignée sur la nôtre. */
-function image({ src, largeur: l, hauteur: h, sol = 0.66 }, W, H, id) {
-  const e = Math.max(W / l, (H * SOL) / (h * sol), (H * (1 - SOL)) / (h * (1 - sol)));
-  return `<clipPath id="${id}p"><rect width="${W}" height="${H}"/></clipPath><g clip-path="url(#${id}p)"><image href="${src}" x="${f((W - l * e) / 2)}" y="${f(H * SOL - h * sol * e)}" width="${f(l * e)}" height="${f(h * e)}" preserveAspectRatio="none"/></g>`;
+function image({ src, largeur: l, hauteur: h, sol = 0.66 }, W, H, id, ligne) {
+  const e = Math.max(W / l, ligne / (h * sol), (H - ligne) / (h * (1 - sol)));
+  return `<clipPath id="${id}p"><rect width="${W}" height="${H}"/></clipPath><g clip-path="url(#${id}p)"><image href="${src}" x="${f((W - l * e) / 2)}" y="${f(ligne - h * sol * e)}" width="${f(l * e)}" height="${f(h * e)}" preserveAspectRatio="none"/></g>`;
 }
 
-export function dessinerDecor(fond, W, H, id) {
-  if (fond.paysage) return image(W > H ? fond.paysage : fond.portrait, W, H, id) + (fond.neige ? flocons(W, H * 0.97, 80) : '');
+/** `ligne` : hauteur où le mur rejoint le sol. */
+export function dessinerDecor(fond, W, H, id, ligne = H * SOL) {
+  if (fond.paysage) return image(W > H ? fond.paysage : fond.portrait, W, H, id, ligne) + (fond.neige ? flocons(W, H * 0.97, 80) : '');
   // photo de salle : jamais modifiée, le sapin, la neige et la guirlande passent par-dessus
-  return image(fond, W, H, id) + sapin(W * 0.09, H * SOL + 50, H * 0.58) + flocons(W, H * 0.9, 46) + guirlande(W);
+  return image(fond, W, H, id, ligne) + sapin(W * 0.09, ligne + 50, H * 0.58) + flocons(W, H * 0.9, 46) + guirlande(W);
 }
 
 /** Couleurs du haut et du bas du décor : la page les reprend autour de la photo. */
 export const teintes = (fond, W, H) => { const { haut, bas } = fond.paysage ? (W > H ? fond.paysage : fond.portrait) : fond; return [haut, bas]; };
 
-/** Fondu très progressif du décor vers ces couleurs. Il passe derrière les personnages. */
-export function fondu(fond, W, H, id) {
-  const bande = (n, couleur, y, h, versLeBas) => {
-    const arrets = Array.from({ length: 13 }, (_, i) => { const t = i / 12; return `<stop offset="${f(t * 100)}%" stop-color="${couleur}" stop-opacity="${((1 + Math.cos(Math.PI * t)) / 2).toFixed(3)}"/>`; }).join('');
-    return `<linearGradient id="${id}${n}" x1="0" x2="0" y1="${versLeBas ? 0 : 1}" y2="${versLeBas ? 1 : 0}">${arrets}</linearGradient><rect x="-2" y="${f(y)}" width="${W + 4}" height="${f(h)}" fill="url(#${id}${n})"/>`;
-  };
-  const [haut, bas] = teintes(fond, W, H);
-  return bande('h', haut, -2, H * 0.42, true) + bande('b', bas, H * 0.74, H * 0.26 + 2, false);
+/**
+ * Voile très progressif dans ces couleurs, derrière le titre et derrière les boutons, pour que le texte reste lisible.
+ * Il s'efface entre `titre` et `haut`, puis revient entre `pieds` et `boutons`.
+ */
+export function voile(fond, W, H, id, { titre, haut, pieds, boutons }) {
+  const [cHaut, cBas] = teintes(fond, W, H);
+  const doux = (a, b, de, vers) => Array.from({ length: 9 }, (_, i) => [a + ((b - a) * i) / 8, de + (vers - de) * (1 - Math.cos((Math.PI * i) / 8)) / 2]);
+  const bande = (n, couleur, points) => `<linearGradient id="${id}${n}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="${f(H)}">${points.map(([y, o]) => `<stop offset="${(y / H).toFixed(4)}" stop-color="${couleur}" stop-opacity="${o.toFixed(3)}"/>`).join('')}</linearGradient><rect x="-2" y="-2" width="${f(W + 4)}" height="${f(H + 4)}" fill="url(#${id}${n})"/>`;
+  return bande('h', cHaut, [[0, 0.78], ...doux(titre, haut, 0.74, 0)]) + bande('b', cBas, [...doux(pieds, boutons, 0, 0.86), [H, 1]]);
 }

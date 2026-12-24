@@ -1,6 +1,6 @@
 import { dessiner, esc } from './personnages.js';
-import { decorsLivres, dessinerDecor, fondu, teintes } from './decors.js';
-import { composer, dimensions, nomsDeFamille, orner, FORMATS } from './scene.js';
+import { decorsLivres, dessinerDecor, teintes, voile } from './decors.js';
+import { composer, dimensions, nomsDeFamille, orner, FORMATS, SOL } from './scene.js';
 import { dechiffrer } from './chiffre.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,27 +19,32 @@ function groupe(id, W, H) {
 
 const svg = (W, H, contenu, attr = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" ${attr}>${contenu}</svg>`;
 
-/** Dessine le décor et accorde la couleur de la page à ses bords. */
-function decor() {
-  const [haut, bas] = teintes(fond, W, H), page = document.documentElement.style;
-  page.setProperty('--haut', haut);
-  page.setProperty('--bas', bas);
+/** Le décor couvre toute la première page : titre, photo et boutons. Son sol s'aligne sur les pieds du groupe. */
+function afficherDecor() {
+  const page = $('photo').getBoundingClientRect(), y = (el, part) => { const b = el.getBoundingClientRect(); return b.top - page.top + b.height * part; };
+  const k = 1000 / Math.min(page.width, page.height), L = page.width * k, HT = page.height * k;
+  const cadre = document.querySelector('.cadre'), titre = $('titre');
+  const [haut, bas] = teintes(fond, L, HT), style = document.documentElement.style;
+  style.setProperty('--haut', haut);
+  style.setProperty('--bas', bas);
   document.querySelector('meta[name=theme-color]').content = haut;
-  return dessinerDecor(fond, W, H, 'd') + fondu(fond, W, H, 'f');
+  $('decor').innerHTML = svg(L, HT, dessinerDecor(fond, L, HT, 'd', y(cadre, SOL) * k)
+    + voile(fond, L, HT, 'f', { titre: y(titre, 0.6) * k, haut: y(cadre, 0.3) * k, pieds: y(cadre, 0.8) * k, boutons: y($('fonds'), 0.5) * k }), 'aria-hidden="true" preserveAspectRatio="none"');
 }
 
 function afficherScene() {
+  afficherDecor();
   const zone = $('scene').getBoundingClientRect();
   const [w, h] = dimensions(zone.width, zone.height);
   if (W && Math.abs(w / h / (W / H) - 1) < 0.02) return;
   [W, H] = [w, h];
-  $('scene').innerHTML = svg(W, H, `<g id="decor">${decor()}</g>${groupe('p', W, H)}`, `role="group" aria-label="La photo de famille" preserveAspectRatio="xMidYMax slice"`);
+  $('scene').innerHTML = svg(W, H, groupe('p', W, H), `role="group" aria-label="La photo de famille" preserveAspectRatio="xMidYMax meet"`);
   masquerBulle();
 }
 
 function choisirFond(f) {
   fond = f;
-  document.getElementById('decor').innerHTML = decor();
+  afficherDecor();
   for (const b of $('fonds').children) b.setAttribute('aria-pressed', b.dataset.id === f.id);
 }
 
@@ -59,7 +64,7 @@ function montrerBulle(g) {
   const r = g.querySelector('.tete, .contour, .souffle').getBoundingClientRect();
   const demi = b.offsetWidth / 2 + 4;
   b.style.left = `${Math.max(demi, Math.min(c.width - demi, r.left + r.width / 2 - c.left))}px`;
-  b.style.top = `${Math.max(b.offsetHeight + 4, r.top - c.top - 4)}px`;
+  b.style.top = `${r.top - c.top - 4}px`;
 }
 function masquerBulle() {
   actif?.classList.remove('actif');
@@ -148,21 +153,24 @@ async function fabriquerImage() {
   cv.width = L * e;
   cv.height = (haut + HI) * e;
   x.scale(e, e);
-  x.fillStyle = teintes(fond, L, HI)[0];
-  x.fillRect(0, 0, cv.width, cv.height);
+  // le décor passe aussi derrière le titre
+  const HT = haut + HI;
+  const contenu = dessinerDecor(fond, L, HT, 'd', haut + HI * SOL) + voile(fond, L, HT, 'f', { titre: haut * 0.6, haut: haut + HI * 0.3, pieds: haut + HI * 0.86, boutons: HT + HI * 0.12 }) + `<g transform="translate(0 ${haut})">${groupe('p', L, HI)}</g>`;
+  const image = await charger(URL.createObjectURL(new Blob([svg(L, HT, contenu, `width="${L * e}" height="${HT * e}"`)], { type: 'image/svg+xml' })));
+  const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  // Safari dessine parfois le SVG avant d'avoir décodé les photos qu'il contient : on redessine.
+  for (let i = 0; i < (safari ? 4 : 1); i++) {
+    if (i) await new Promise((r) => setTimeout(r, 250));
+    x.drawImage(image, 0, 0, L, HT);
+  }
+  x.shadowColor = '#0009';
+  x.shadowBlur = 16;
   x.textBaseline = 'alphabetic';
   lignes.forEach((li, n) => {
     const larg = li.reduce((s, m, i) => s + m.l + (i ? esp(li[i - 1], m) : 0), 0);
     let px = (L - larg) / 2;
     li.forEach((m, i) => { if (i) px += esp(li[i - 1], m); x.fillStyle = m.nom ? '#f8c95c' : '#fff8ea'; police(m); x.fillText(m.t, px, marge + taille * 0.85 + n * taille * 1.16); px += m.l; });
   });
-  const image = await charger(URL.createObjectURL(new Blob([svg(L, HI, dessinerDecor(fond, L, HI, 'd') + fondu(fond, L, HI, 'f') + groupe('p', L, HI), `width="${L * e}" height="${HI * e}"`)], { type: 'image/svg+xml' })));
-  const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-  // Safari dessine parfois le SVG avant d'avoir décodé les photos qu'il contient : on redessine.
-  for (let i = 0; i < (safari ? 4 : 1); i++) {
-    if (i) await new Promise((r) => setTimeout(r, 250));
-    x.drawImage(image, 0, haut, L, HI);
-  }
   return new Promise((ok, ko) => cv.toBlob((b) => (b ? ok(b) : ko(new Error('image vide'))), 'image/png'));
 }
 async function telecharger() {
@@ -211,7 +219,7 @@ function demarrer(d) {
   $('fonds').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) choisirFond(fonds.find((f) => f.id === b.dataset.id)); });
   $('telecharger').addEventListener('click', telecharger);
   $('fermer').addEventListener('click', () => $('apercu').close());
-  new ResizeObserver(afficherScene).observe($('scene'));
+  new ResizeObserver(afficherScene).observe($('photo'));
   const fl = $('fleche');
   const sens = () => {
     const bas = $('famille').getBoundingClientRect().top < innerHeight * 0.5;

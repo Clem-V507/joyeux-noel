@@ -6,18 +6,21 @@ h1, h2, h3 { font-family: 'Berkshire Swash', Georgia, serif; font-weight: 400; l
 button { font: inherit; cursor: pointer; }
 :focus-visible { outline: 4px solid var(--or); outline-offset: 3px; }
 
-#photo { background: linear-gradient(var(--haut, var(--sapin)) 45%, var(--bas, var(--sapin)) 55%); min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
-#titre { font-size: clamp(28px, min(4.2vw, 5.4vh), 62px); line-height: 1.16; text-align: center; padding: clamp(24px, 4vh, 44px) clamp(20px, 6vw, 130px) clamp(16px, 3vh, 32px); position: relative; z-index: 1; text-shadow: 0 2px 10px #0007; pointer-events: none; }
+#photo { position: relative; background: var(--bas, var(--sapin)); min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-evenly; }
+#photo > * { position: relative; }
+#photo > #decor { position: absolute; inset: 0; overflow: hidden; }
+#decor svg { display: block; width: 100%; height: 100%; }
+#titre { font-size: clamp(28px, min(4.2vw, 5.4vh), 62px); line-height: 1.16; text-align: center; padding: clamp(24px, 4.6vh, 46px) clamp(20px, 6vw, 130px); z-index: 1; text-shadow: 0 2px 10px #0007; pointer-events: none; }
 #titre .noms { color: #f8c95c; font: 900 .84em/1.16 'Cinzel Decorative', Georgia, serif; }
 #titre .nom { white-space: nowrap; margin-inline: .16em; word-spacing: .12em; }
-/* la photo occupe toute la largeur ; le décor commence sous le titre et se fond dans la couleur de la page */
-.cadre { position: relative; flex: 1 1 auto; display: flex; min-height: max(340px, 100vw / 3.2); max-height: 125vw; margin-top: 0; }
-#scene { position: relative; flex: 1; overflow: hidden; }
-#scene svg { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+/* le décor couvre toute la première page ; le groupe se tient entre le titre et les boutons */
+.cadre { position: relative; flex: 1 1 auto; display: flex; min-height: max(300px, 100vw / 3.6); max-height: 104vw; }
+#scene { position: relative; flex: 1; }
+#scene svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; user-select: none; -webkit-user-select: none; }
 .outils { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 12px clamp(28px, 6vw, 96px) 28px; }
 /* mêmes colonnes partout : les images sur une ligne, les noms sur la ligne du dessous */
 .fonds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 170px); gap: 16px; justify-content: center; width: 100%; align-items: start; }
-.fonds button { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 7px; padding: 4px; border: 0; background: none; color: var(--neige); font-size: 16px; line-height: 1.2; text-align: center; }
+.fonds button { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 7px; padding: 4px; border: 0; background: none; color: var(--neige); font-size: 16px; font-weight: 600; line-height: 1.2; text-align: center; text-shadow: 0 1px 5px #000a; }
 .fonds svg { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 9px; box-shadow: 0 0 0 1px #fff3; }
 .fonds button:hover svg { box-shadow: 0 0 0 3px #fff9; }
 .fonds [aria-pressed=true] svg { box-shadow: 0 0 0 4px var(--or); }
@@ -81,11 +84,13 @@ dialog img { display: block; max-width: 100%; max-height: 62vh; margin: 14px aut
 
 @media (max-width: 760px) {
   .fonds { grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+  #titre { padding-bottom: 14px; }
+  .cadre { max-height: 88vw; }
   #fleche { right: 10px; bottom: 20px; width: 50px; height: 50px; }
 }
 /* petits téléphones : tout tient sur un écran, la flèche reste à côté du bouton */
 @media (max-width: 760px) and (max-height: 700px) {
-  #titre { padding-top: 22px; }
+  #titre { padding-block: 20px 6px; }
   .cadre { min-height: 300px; }
   .outils { gap: 12px; padding-bottom: 20px; }
   #fleche { bottom: 16px; }
