@@ -1,0 +1,5 @@
+node_modules/
+# Données réelles de la famille, clé, liens et QR code : jamais dans le dépôt
+/donnees/
+/livraison/
+/apercu/

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f3b30">
+<title>Joyeux Noël !</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='12' width='24' height='17' rx='2' fill='%23c8283a'/%3E%3Cpath d='M13 12h6v17h-6zM4 17h24v4H4zM16 12C8 0 3 9 16 12 29 9 24 0 16 12z' fill='%23f0b840'/%3E%3C/svg%3E">
+<!--STYLE-->
+</head>
+<body>
+<div id="accueil" class="accueil" hidden>
+  <svg viewBox="0 0 200 190" width="180" aria-hidden="true"><rect x="30" y="80" width="140" height="100" rx="8" fill="#c8283a"/><rect x="20" y="62" width="160" height="34" rx="8" fill="#e2394d"/><path d="M88 62h24v118H88z" fill="#f0b840"/><path d="M100 62C40-10 0 50 100 62 200 50 160-10 100 62Z" fill="#f0b840"/></svg>
+  <h1>Joyeux Noël !</h1>
+  <p id="message">Ce cadeau s’ouvre avec le QR code de la carte de Noël. Scanne-le avec ton téléphone pour découvrir la surprise.</p>
+</div>
+<div id="site" hidden>
+  <main>
+    <section id="photo" aria-labelledby="titre">
+      <h1 id="titre"></h1>
+      <div class="plateau">
+        <div class="outils">
+          <div id="fonds" class="fonds" role="group" aria-label="Choisir le décor"></div>
+          <button id="telecharger" class="bouton" type="button">Télécharger la photo</button>
+        </div>
+        <div class="cadre"><div id="scene"></div><div id="bulle" role="status" hidden></div></div>
+      </div>
+    </section>
+    <section id="famille" aria-labelledby="titre2">
+      <h2 id="titre2">Qui est qui ?</h2>
+      <ul id="cartes"></ul>
+    </section>
+  </main>
+  <button id="fleche" type="button" aria-label="Voir les personnages"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 4v15M5 12.500l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <dialog id="apercu" aria-labelledby="apercu-t"><h2 id="apercu-t">Ta photo de famille</h2><p>Appuie longuement sur l’image, ou fais un clic droit, pour l’enregistrer.</p><img id="apercu-i" alt="Photo de famille à enregistrer"><button class="bouton" type="button" id="fermer">Fermer</button></dialog>
+</div>
+<noscript>Ce site a besoin de JavaScript pour s’afficher.</noscript>
+<!--SCRIPT-->
+</body>
+</html>

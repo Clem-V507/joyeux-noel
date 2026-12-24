@@ -1,0 +1,141 @@
+{
+  "titre": "",
+  "fondInitial": "salon",
+  "membres": {
+    "marcel-martin": {
+      "personnage": "Père Noël Grognon",
+      "description": "Il trouve la neige trop froide et les grelots trop bruyants. Pourtant, chaque année, il est le premier levé pour atteler le traîneau, et personne n’a jamais réussi à lui prendre les rênes.",
+      "visage": {
+        "x": 0.5,
+        "y": 0.45,
+        "hauteur": 0.65,
+        "rotation": 0,
+        "lumiere": 1
+      }
+    },
+    "odette-martin": {
+      "personnage": "Mère Noël Maladroite",
+      "description": "Ses biscuits volent plus loin que le traîneau. Elle rattrape un plateau, en renverse deux autres, puis éclate de rire. Au pôle Nord, on mange ses gâteaux par terre et on en redemande.",
+      "visage": {
+        "x": 0.5,
+        "y": 0.45,
+        "hauteur": 0.65,
+        "rotation": 0,
+        "lumiere": 1
+      }
+    },
+    "josette-dupont": {
+      "personnage": "Lutinette",
+      "description": "Elle écrit un petit mot doux dans chaque paquet et répare les jouets d’un sourire. Quand un lutin a le cœur gros, il sait à quelle porte de l’atelier il doit frapper.",
+      "visage": {
+        "x": 0.5,
+        "y": 0.45,
+        "hauteur": 0.65,
+        "rotation": 0,
+        "lumiere": 1
+      }
+    },
+    "viviane-martin": {
+      "personnage": "Grande Renne",
+      "description": "Reine de l’attelage, elle décide du cap, de la vitesse et des pauses. Même le vent du nord demande la permission avant de souffler quand elle lève un sabot.",
+      "visage": {
+        "x": 0.5,
+        "y": 0.45,
+        "hauteur": 0.65,
+        "rotation": 0,
+        "lumiere": 1
+      }
+    },
+    "thierry-dupont": {
+      "personnage": "Renne Gourmand",
+      "description": "Il connaît toutes les maisons qui laissent des biscuits près du sapin. Il affirme que ce détour est nécessaire à la navigation, et les miettes sur son écharpe ne prouvent rien.",
+      "visage": {
+        "x": 0.5,
+        "y": 0.45,
+        "hauteur": 0.65,
+        "rotation": 0,
+        "lumiere": 1
+      }
+    },
+    "laurent-leroy": {
+      "personnage": "Lutin Cuisinier",
+      "description": "Sa marmite nourrit tout l’atelier et sa louche fait la loi en cuisine. Quand la soupe est prête, les machines s’arrêtent, les lutins accourent et même les rennes se tiennent bien.",
+      "visage": {
+        "x": 0.5,
+        "y": 0.45,
+        "hauteur": 0.65,
+        "rotation": 0,
+        "lumiere": 1
+      }
+    },
+    "samira-leroy": {
+      "personnage": "Lutine Coquette",
+      "description": "Elle met des paillettes partout, même sur les outils. Aucun cadeau ne quitte l’atelier sans un nœud parfait, et chaque boule de Noël lui sert de miroir.",
+      "visage": {
+        "x": 0.5,
+        "y": 0.45,
+        "hauteur": 0.65,
+        "rotation": 0,
+        "lumiere": 1
+      }
+    },
+    "lise-dupont": {
+      "personnage": "Lutine Sauvage",
+      "description": "Elle parle aux rouges-gorges et dort sous les sapins. On la croit loin, puis on trouve au matin une couronne de houx sur la porte de l’atelier, et tout le monde devine.",
+      "visage": {
+        "x": 0.5,
+        "y": 0.45,
+        "hauteur": 0.65,
+        "rotation": 0,
+        "lumiere": 1
+      }
+    },
+    "gustave-dupont": {
+      "personnage": "Lutin Farceur",
+      "description": "Il échange le sucre et le sel, puis cache des grelots dans les bottes. Quand tout le monde le cherche, il est déjà en train de rire derrière la pile de cadeaux.",
+      "visage": {
+        "x": 0.5,
+        "y": 0.45,
+        "hauteur": 0.65,
+        "rotation": 0,
+        "lumiere": 1
+      }
+    },
+    "zoe-leroy": {
+      "personnage": "Lutine Paresseuse",
+      "description": "Elle teste les oreillers avec un grand sérieux. Son record est une sieste de trois jours, pendant laquelle elle a rêvé tous les cadeaux de l’année prochaine.",
+      "visage": {
+        "x": 0.5,
+        "y": 0.45,
+        "hauteur": 0.65,
+        "rotation": 0,
+        "lumiere": 1
+      }
+    },
+    "moka": {
+      "personnage": "Chat-pin Câlin",
+      "description": "Un sapin qui ronronne dès qu’on s’approche. Il réclame des caresses entre deux guirlandes et choisit toujours les genoux de la personne la plus pressée de la maison.",
+      "visage": {
+        "x": 0.5,
+        "y": 0.45,
+        "hauteur": 0.65,
+        "rotation": 0,
+        "lumiere": 1
+      },
+      "pelage": "#c98a52"
+    },
+    "pixel": {
+      "personnage": "Chat-pin Zinzin",
+      "description": "Il poursuit ses propres boules de Noël et gagne presque toujours. À minuit pile, il traverse le salon à toute allure, sans raison connue, avec une guirlande autour du cou.",
+      "visage": {
+        "x": 0.5,
+        "y": 0.45,
+        "hauteur": 0.65,
+        "rotation": 0,
+        "lumiere": 1
+      },
+      "pelage": "#8b8f99"
+    }
+  },
+  "fonds": {}
+}

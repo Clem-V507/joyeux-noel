@@ -1,0 +1,229 @@
+import { dessiner, esc } from './personnages.js';
+import { DECORS, decorPhoto } from './decors.js';
+import { composer, nomsDeFamille, FORMATS } from './scene.js';
+import { dechiffrer } from './chiffre.js';
+
+const $ = (id) => document.getElementById(id);
+const TEINTES = ['#f6d7cf', '#cfe6d8', '#fbe3b0', '#cfe2f0'];
+const etroit = matchMedia('(max-width: 760px), (max-aspect-ratio: 1/1)');
+const calme = matchMedia('(prefers-reduced-motion: reduce)');
+let donnees, fonds, fond, format;
+
+const nomDuMembre = (m) => [m.prenom, m.nom].filter(Boolean).join(' ');
+
+function decor(f, W, H, id) {
+  return f.dessin ? f.dessin(W, H, id) : decorPhoto(f, W, H, id);
+}
+
+function groupe(id) {
+  return composer(donnees.membres, format).map(({ m, x, y, s }) => {
+    const i = donnees.membres.indexOf(m);
+    return `<g class="perso" data-i="${i}" tabindex="0" role="link" aria-label="${esc(m.personnage)}, ${esc(nomDuMembre(m))}. Voir sa carte." transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})"><g class="mouv">${dessiner(m, id + i)}</g></g>`;
+  }).join('');
+}
+
+const svg = (W, H, contenu, attr = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" ${attr}>${contenu}</svg>`;
+
+function afficherScene() {
+  format = etroit.matches ? 'portrait' : 'paysage';
+  const [W, H] = FORMATS[format];
+  $('scene').innerHTML = svg(W, H, `<g id="decor">${decor(fond, W, H, 'd')}</g>${groupe('p')}`, `role="group" aria-label="La photo de famille"`);
+  masquerBulle();
+}
+
+function choisirFond(f) {
+  fond = f;
+  const [W, H] = FORMATS[format];
+  document.getElementById('decor').innerHTML = decor(f, W, H, 'd');
+  for (const b of $('fonds').children) b.setAttribute('aria-pressed', b.dataset.id === f.id);
+}
+
+// --- info-bulle et accès aux cartes
+let actif = null;
+function montrerBulle(g) {
+  if (actif === g) return;
+  masquerBulle();
+  actif = g;
+  g.classList.add('actif');
+  $('scene').classList.add('choix');
+  const m = donnees.membres[g.dataset.i];
+  const b = $('bulle');
+  b.innerHTML = `${esc(m.personnage)}<small>Voir sa carte</small>`;
+  b.hidden = false;
+  const c = document.querySelector('.cadre').getBoundingClientRect();
+  const r = g.querySelector('.tete, .souffle').getBoundingClientRect();
+  const demi = b.offsetWidth / 2 + 4;
+  b.style.left = `${Math.max(demi, Math.min(c.width - demi - 20, r.left + r.width / 2 - c.left))}px`;
+  b.style.top = `${Math.max(b.offsetHeight, r.top - c.top - 4)}px`;
+}
+function masquerBulle() {
+  actif?.classList.remove('actif');
+  actif = null;
+  $('scene').classList.remove('choix');
+  $('bulle').hidden = true;
+}
+const defiler = (el, block) => el.scrollIntoView({ behavior: calme.matches ? 'auto' : 'smooth', block });
+function ouvrirCarte(i) {
+  masquerBulle();
+  const carte = $(`carte-${i}`);
+  defiler(carte, 'center');
+  carte.focus({ preventScroll: true });
+  carte.classList.remove('vedette');
+  void carte.offsetWidth;
+  carte.classList.add('vedette');
+}
+
+function brancherScene() {
+  const s = $('scene');
+  const cible = (e) => e.target.closest?.('.perso');
+  let dejaMontre = false;
+  s.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') cible(e) ? montrerBulle(cible(e)) : masquerBulle(); });
+  s.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') masquerBulle(); });
+  s.addEventListener('pointerdown', (e) => { const g = cible(e); dejaMontre = e.pointerType === 'mouse' || (g && g === actif); });
+  s.addEventListener('click', (e) => {
+    const g = cible(e);
+    if (!g) return masquerBulle();
+    // au doigt : premier appui = info-bulle, second = carte
+    if (dejaMontre) ouvrirCarte(g.dataset.i); else montrerBulle(g);
+  });
+  s.addEventListener('focusin', (e) => { const g = cible(e); if (g?.matches(':focus-visible')) montrerBulle(g); });
+  s.addEventListener('focusout', masquerBulle);
+  s.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && cible(e)) { e.preventDefault(); ouvrirCarte(cible(e).dataset.i); } });
+}
+
+// --- cartes
+function afficherCartes() {
+  $('cartes').innerHTML = donnees.membres.map((m, i) => ({ m, i }))
+    .sort((a, b) => a.m.animal - b.m.animal || a.m.generation - b.m.generation || a.i - b.i)
+    .map(({ m, i }, rang) => {
+      const h = m.type === 'chat' ? 330 : m.hauteur + 130;
+      return `<li class="carte" id="carte-${i}" tabindex="-1" style="--fond:${TEINTES[(rang + Math.floor(rang / 4)) % 4]}"><div class="dessin">${svg(400, h, `<g transform="translate(200 ${h - 18})">${dessiner(m, 'c' + i)}</g>`, `role="img" aria-label="${esc(nomDuMembre(m))} en ${esc(m.personnage)}"`)}</div><div class="texte"><h3>${esc(m.personnage)}</h3><p class="membre">${esc(nomDuMembre(m))}${m.surnom ? ` <span>« ${esc(m.surnom)} »</span>` : ''}</p><p>${esc(m.description)}</p></div></li>`;
+    }).join('');
+}
+
+// --- téléchargement : image fixe, avec le titre, sans les boutons
+const charger = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
+async function fabriquerImage() {
+  const [W, H] = FORMATS[format];
+  const e = 2, marge = 40;
+  await Promise.all([document.fonts.load('60px "Berkshire Swash"'), document.fonts.load('900 13px "Nunito Variable"')]).catch(() => {});
+  const cv = document.createElement('canvas');
+  const x = cv.getContext('2d');
+  // titre : lignes coupées entre les mots, jamais dans un nom composé
+  const taille = format === 'portrait' ? 60 : 66;
+  const police = (m) => { x.font = m.nom ? `900 ${taille * 0.86}px "Nunito Variable", sans-serif` : `${taille}px "Berkshire Swash", Georgia, serif`; };
+  const mots = donnees.titre ? donnees.titre.split(' ').map((t) => ({ t })) : ['Joyeux', 'Noël', 'à', 'toute', 'la', 'famille'].map((t) => ({ t })).concat(nomsDeFamille(donnees.membres).map((t) => ({ t, nom: true })), { t: '!' });
+  const esp = (a, b) => (a.nom || b.nom ? taille * 0.46 : taille * 0.26);
+  for (const m of mots) { police(m); m.l = x.measureText(m.t).width; }
+  const couper = (max) => {
+    const lignes = [[]];
+    let l = 0;
+    for (const m of mots) {
+      const cour = lignes.at(-1), ajout = cour.length ? esp(cour.at(-1), m) + m.l : m.l;
+      if (cour.length && l + ajout > max) { lignes.push([m]); l = m.l; } else { cour.push(m); l += ajout; }
+    }
+    return lignes;
+  };
+  // lignes équilibrées : la largeur la plus courte qui garde le même nombre de lignes
+  let lignes = couper(W);
+  for (let max = W - 20; max > W / 3; max -= 20) {
+    const essai = couper(max);
+    if (essai.length > lignes.length) break;
+    lignes = essai;
+  }
+  const haut = marge + lignes.length * taille * 1.16 + 22;
+  cv.width = (W + 2 * marge) * e;
+  cv.height = (haut + H + marge) * e;
+  x.scale(e, e);
+  x.fillStyle = '#0f3b30';
+  x.fillRect(0, 0, cv.width, cv.height);
+  x.textBaseline = 'alphabetic';
+  lignes.forEach((li, n) => {
+    const larg = li.reduce((s, m, i) => s + m.l + (i ? esp(li[i - 1], m) : 0), 0);
+    let px = (W + 2 * marge - larg) / 2;
+    li.forEach((m, i) => { if (i) px += esp(li[i - 1], m); x.fillStyle = m.nom ? '#f0b840' : '#fff8ea'; police(m); x.fillText(m.t, px, marge + taille * 0.85 + n * taille * 1.16); px += m.l; });
+  });
+  const image = await charger(URL.createObjectURL(new Blob([svg(W, H, decor(fond, W, H, 'd') + groupe('p'), `width="${W * e}" height="${H * e}"`)], { type: 'image/svg+xml' })));
+  const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  // Safari dessine parfois le SVG avant d'avoir décodé les photos qu'il contient : on redessine.
+  for (let i = 0; i < (safari ? 4 : 1); i++) {
+    if (i) await new Promise((r) => setTimeout(r, 250));
+    x.fillStyle = '#fff8ea';
+    x.fillRect(marge - 10, haut - 10, W + 20, H + 20);
+    x.drawImage(image, marge, haut, W, H);
+  }
+  return new Promise((ok, ko) => cv.toBlob((b) => (b ? ok(b) : ko(new Error('image vide'))), 'image/png'));
+}
+async function telecharger() {
+  const b = $('telecharger');
+  b.disabled = true;
+  b.textContent = 'Préparation…';
+  try {
+    const blob = await fabriquerImage();
+    const nom = 'joyeux-noel.png';
+    if (window.ENREGISTRER) { if (!(await window.ENREGISTRER(nom, blob))) montrerImage(blob); }
+    else {
+      const url = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement('a'), { href: url, download: nom });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+    b.textContent = 'Télécharger la photo';
+  } catch (err) {
+    console.error(err);
+    b.textContent = 'Échec, réessaie';
+  }
+  b.disabled = false;
+}
+/** Secours quand le téléchargement direct est impossible : l'image s'affiche en grand. */
+function montrerImage(blob) {
+  $('apercu-i').src = URL.createObjectURL(blob);
+  $('apercu').showModal();
+}
+
+function demarrer(d) {
+  donnees = d;
+  donnees.membres.forEach((m) => { m.initiales = (m.prenom?.[0] || '') + (m.nom?.[0] || ''); });
+  fonds = [...(d.fonds || []), ...DECORS];
+  fond = fonds.find((f) => f.id === d.fondInitial) || fonds[0];
+  const noms = nomsDeFamille(d.membres);
+  $('titre').innerHTML = d.titre ? esc(d.titre) : `Joyeux Noël à toute la famille <span class="noms">${noms.map((n) => `<span class="nom">${esc(n)}</span>`).join(' ')}</span> !`;
+  document.title = d.titre || `Joyeux Noël à toute la famille ${noms.join(' ')} !`;
+  $('fonds').innerHTML = fonds.map((f, i) => `<button type="button" data-id="${esc(f.id)}" aria-pressed="${f === fond}">${svg(1600, 1000, decor(f, 1600, 1000, 'v' + i), 'aria-hidden="true"')}${esc(f.nom)}</button>`).join('');
+  $('accueil').hidden = true;
+  $('site').hidden = false;
+  afficherScene();
+  afficherCartes();
+  brancherScene();
+  $('fonds').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) choisirFond(fonds.find((f) => f.id === b.dataset.id)); });
+  $('telecharger').addEventListener('click', telecharger);
+  $('fermer').addEventListener('click', () => $('apercu').close());
+  etroit.addEventListener('change', afficherScene);
+  const fl = $('fleche');
+  const sens = () => {
+    const bas = $('famille').getBoundingClientRect().top < innerHeight * 0.5;
+    fl.classList.toggle('haut', bas);
+    fl.setAttribute('aria-label', bas ? 'Revenir à la photo de famille' : 'Voir les personnages');
+  };
+  addEventListener('scroll', sens, { passive: true });
+  addEventListener('resize', sens);
+  sens();
+  fl.addEventListener('click', () => defiler(fl.classList.contains('haut') ? $('photo') : $('famille'), 'start'));
+}
+
+async function ouvrir() {
+  const d = window.DONNEES;
+  if (d.membres) return demarrer(d);
+  const cle = new URLSearchParams(location.hash.slice(1)).get('cle');
+  $('accueil').hidden = false;
+  if (!cle) return;
+  try { demarrer(await dechiffrer(d, cle)); } catch (e) {
+    console.error(e);
+    $('message').textContent = 'Le lien semble incomplet. Scanne de nouveau le QR code de la carte, ou recopie le lien en entier.';
+  }
+}
+ouvrir();
+// lien complet collé alors que la page est déjà ouverte
+addEventListener('hashchange', () => { if (!donnees) location.reload(); });
