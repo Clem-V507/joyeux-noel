@@ -1,4 +1,4 @@
-// Lecture du dossier de données : tableau, textes, photos.
+// Lecture du dossier de données : tableau, textes, illustrations, photos de fond.
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -60,24 +60,40 @@ export function silhouette(t) {
   return { l, ventre, formes: /formes/.test(s) ? 1 : 0, muscle: /muscl/.test(s) ? 1 : 0 };
 }
 
-const photoDe = (dossier, id) => ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG'].map((e) => path.join(dossier, `${id}.${e}`)).find(fs.existsSync);
+const imageDe = (dossier, id) => ['png', 'webp'].map((e) => path.join(dossier, `${id}.${e}`)).find(fs.existsSync);
 const jpeg = async (img, q) => `data:image/jpeg;base64,${(await img.toColourspace('srgb').jpeg({ quality: q, mozjpeg: true }).toBuffer()).toString('base64')}`;
 
-/** Ne garde de la photo que le visage : le reste n'est jamais publié, ni les données de localisation. */
-async function visage(fichier, r = {}, animal) {
-  const { x = 0.5, y = 0.45, hauteur = 0.65, rotation = 0, lumiere = 1 } = r;
-  const droite = await sharp(fichier).rotate().toBuffer({ resolveWithObject: true });
-  const { width: W, height: H } = droite.info;
-  const h = Math.round(hauteur * H), w = Math.round((h * (animal ? 47 : 53)) / (animal ? 42 : 62));
-  const d = Math.ceil(Math.hypot(w, h) / 2) + 2; // demi-côté d'un carré qui supporte la rotation
-  const cx = Math.round(x * W), cy = Math.round(y * H);
-  const marge = 2 * d;
-  const grand = await sharp(droite.data).extend({ top: marge, bottom: marge, left: marge, right: marge, extendWith: 'copy' }).toBuffer();
-  const carre = await sharp(grand).extract({ left: cx - d + marge, top: cy - d + marge, width: 2 * d, height: 2 * d }).toBuffer();
-  const tourne = await sharp(carre).rotate(rotation, { background: '#888' }).toBuffer({ resolveWithObject: true });
-  const img = sharp(tourne.data).extract({ left: Math.round((tourne.info.width - w) / 2), top: Math.round((tourne.info.height - h) / 2), width: w, height: h });
-  const finale = sharp(await img.toBuffer()).resize({ height: Math.min(h, 520) });
-  return jpeg(lumiere === 1 ? finale : finale.modulate({ brightness: lumiere }), 84);
+/**
+ * Illustration détourée (PNG transparent) : rogne les marges, puis relève le contour
+ * et le centre des pieds, pour bien poser le personnage et ne réagir que sur sa silhouette.
+ */
+async function illustration(fichier) {
+  const net = await sharp(fichier).ensureAlpha().trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 12 }).resize({ height: 1000, withoutEnlargement: true }).toBuffer({ resolveWithObject: true });
+  const { width: W, height: H } = net.info;
+  const a = await sharp(net.data).extractChannel(3).raw().toBuffer();
+  const bornes = (y0, y1) => {
+    let g = W, d = -1;
+    for (let y = y0; y < y1; y++) for (let x = 0; x < W; x++) if (a[y * W + x] > 90) { if (x < g) g = x; if (x > d) d = x; }
+    return d < 0 ? null : [g, d + 1];
+  };
+  const n = 26, gauche = [], droite = [];
+  for (let i = 0; i < n; i++) {
+    const b = bornes(Math.floor((i * H) / n), Math.floor(((i + 1) * H) / n));
+    if (!b) continue;
+    for (const y of [i / n, (i + 1) / n]) { gauche.unshift([b[0] / H, y]); droite.push([b[1] / H, y]); }
+  }
+  const pieds = bornes(Math.floor(H * 0.93), H);
+  const r = (v) => Math.round(v * 1000) / 1000;
+  return {
+    src: `data:image/webp;base64,${(await sharp(net.data).webp({ quality: 86, alphaQuality: 90 }).toBuffer()).toString('base64')}`,
+    largeur: r(W / H), gauche: r((pieds[0] + pieds[1]) / 2 / H),
+    contour: [...gauche, ...droite].map(([x, y]) => [r(x), r(y)]),
+  };
+}
+
+export async function lireFond(fichier, qualite = 78) {
+  const { data, info } = await sharp(fichier).rotate().resize(2000, 2000, { fit: 'inside', withoutEnlargement: true }).toBuffer({ resolveWithObject: true });
+  return { largeur: info.width, hauteur: info.height, src: await jpeg(sharp(data), qualite) };
 }
 
 export async function lireDonnees(dossier) {
@@ -92,26 +108,25 @@ export async function lireDonnees(dossier) {
     const type = trouver(TYPES, l['type-de-personnage']) || 'lutin';
     const animal = type === 'chat' || /animal/i.test(l.generation);
     const trait = trouver(TRAITS, l.caracteristique);
-    const photo = photoDe(path.join(dossier, 'membres'), id);
-    if (!photo) alertes.push(`${id} : pas de photo, les initiales seront affichées.`);
+    const fichier = imageDe(path.join(dossier, 'personnages'), id);
+    if (!fichier) alertes.push(`${id} : pas d'illustration, un personnage dessiné avec ses initiales la remplace.`);
     if (!t.description) alertes.push(`${id} : pas de description dans textes.json.`);
     if (l.caracteristique && !trait) alertes.push(`${id} : caractéristique « ${l.caracteristique} » inconnue, pose simple utilisée.`);
     const cm = taille(l.taille, parseFloat(l.age), animal);
     // Âge, taille et corpulence ne sont pas publiés : seules des cotes de dessin arrondies le sont.
-    const hauteur = type === 'chat' ? Math.round(150 + cm * 1.45) : Math.max(330, Math.round((cm * 2.62) / 12) * 12);
+    const hauteur = Math.round((type === 'chat' ? 150 + cm * 1.45 : Math.max(fichier ? 280 : 330, cm * (fichier ? 2.95 : 2.62))) / 6) * 6;
     membres.push({
       prenom: l.prenom, nom: l.nom.toLocaleUpperCase('fr'), surnom: l.surnom, generation: parseInt(l.generation) || 99, animal, type, trait,
       personnage: t.personnage || [l['type-de-personnage'], l.caracteristique].filter(Boolean).join(' '),
       description: t.description || '', pelage: t.pelage, hauteur, silhouette: silhouette(l.corpulence),
-      photo: photo && await visage(photo, t.visage, type === 'chat'),
+      image: fichier && await illustration(fichier),
     });
   }
   const fonds = [];
   const df = path.join(dossier, 'fonds');
   for (const f of fs.existsSync(df) ? fs.readdirSync(df).filter((x) => /\.(jpe?g|png|webp)$/i.test(x)).sort() : []) {
     const id = identifiant(path.parse(f).name), t = textes.fonds?.[id] || {};
-    const { data, info } = await sharp(path.join(df, f)).rotate().resize(2000, 2000, { fit: 'inside', withoutEnlargement: true }).toBuffer({ resolveWithObject: true });
-    fonds.push({ id: `photo-${id}`, nom: t.nom || id, sol: t.sol || 0.66, largeur: info.width, hauteur: info.height, src: await jpeg(sharp(data), 78) });
+    fonds.push({ id: `photo-${id}`, nom: t.nom || id, sol: t.sol || 0.66, ...await lireFond(path.join(df, f)) });
   }
   return { donnees: { titre: textes.titre || '', fondInitial: textes.fondInitial || '', membres, fonds }, alertes };
 }

@@ -16,9 +16,10 @@ export function nomsDeFamille(membres) {
 }
 
 export const FORMATS = { paysage: [1600, 1000], portrait: [1000, 1250] };
-export const SOL = 0.66; // ligne où le mur rejoint le sol, commune à tous les fonds
-const RECUL = 150; // décalage vertical entre deux rangs
-const TETE = 560; // hauteur maximale d'un personnage, bois compris
+export const SOL = 0.57; // ligne où le mur rejoint le sol, commune à tous les fonds
+// Encombrement d'un personnage : décalage vertical entre deux rangs, hauteur maximale, largeur.
+const DESSINES = { recul: 150, haut: 560, large: 262 };
+const ILLUSTRES = { recul: 122, haut: 565, large: 205 };
 
 function repartir(n, r) {
   const t = Array(r).fill(Math.floor(n / r));
@@ -34,6 +35,7 @@ export function composer(membres, format) {
   const gens = membres.filter((m) => m.type !== 'chat');
   const chats = membres.filter((m) => m.type === 'chat');
   const n = gens.length;
+  const { recul: RECUL, haut: TETE, large } = n && gens.every((m) => m.image) ? ILLUSTRES : DESSINES;
   const place = [];
   const bas = H - (chats.length ? 74 : 44);
   let choix = null;
@@ -45,8 +47,8 @@ export function composer(membres, format) {
     const tous = xs.flat();
     const min = Math.min(...tous), max = Math.max(...tous);
     const pas = (W * 0.965) / (max - min + 1);
-    const s = Math.min(1.25, pas / 262, (H * (format === 'portrait' ? 0.9 : 0.86)) / (TETE + (r - 1) * RECUL));
-    if (!choix || s > choix.s * 1.02) choix = { s, xs: xs.map((l) => l.map((x) => x - (min + max) / 2)), pas: Math.min(pas, 330 * s), rangs };
+    const s = Math.min(1.4, pas / large, (H * (format === 'portrait' ? 0.9 : 0.86)) / (TETE + (r - 1) * RECUL));
+    if (!choix || s > choix.s * 1.02) choix = { s, xs: xs.map((l) => l.map((x) => x - (min + max) / 2)), pas: Math.min(pas, large * 1.26 * s), rangs };
   }
   if (choix) {
     // les plus grands au fond ; à taille égale, les bois et les aînés d'abord
@@ -62,7 +64,7 @@ export function composer(membres, format) {
     });
   }
   if (chats.length) {
-    const s = (choix?.s ?? 1.25) * 0.94;
+    const s = (choix?.s ?? 1.25) * (choix && large < 262 ? 0.86 : 0.94);
     let xs;
     if (choix) {
       const devant = choix.xs.at(-1).map((x) => W / 2 + x * choix.pas).sort((a, b) => a - b);

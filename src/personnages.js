@@ -64,11 +64,9 @@ function bras([x0, y0], [cx, cy], [x1, y1], cs, { gant = true, manchette = FOURR
     : ''}`;
 }
 
-/** Ouverture du passe-tête : la photo, ou les initiales s'il n'y en a pas. */
+/** Visage du personnage dessiné : les initiales du membre. */
 function visage(m, id, x, y, rx, ry) {
-  const dedans = m.photo
-    ? `<image href="${esc(m.photo)}" x="${f1(x - rx)}" y="${f1(y - ry)}" width="${f1(rx * 2)}" height="${f1(ry * 2)}" preserveAspectRatio="xMidYMid slice"/>`
-    : `<rect x="${f1(x - rx)}" y="${f1(y - ry)}" width="${rx * 2}" height="${ry * 2}" fill="#f7e6c8"/><text x="${f1(x)}" y="${f1(y + ry * 0.24)}" text-anchor="middle" font-family="Berkshire Swash, Georgia, serif" font-size="${f1(ry * 0.72)}" fill="#8d2436">${esc(m.initiales)}</text>`;
+  const dedans = `<rect x="${f1(x - rx)}" y="${f1(y - ry)}" width="${rx * 2}" height="${ry * 2}" fill="#f7e6c8"/><text x="${f1(x)}" y="${f1(y + ry * 0.24)}" text-anchor="middle" font-family="Berkshire Swash, Georgia, serif" font-size="${f1(ry * 0.72)}" fill="#8d2436">${esc(m.initiales)}</text>`;
   return `<clipPath id="${id}v"><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${rx}" ry="${ry}"/></clipPath><g clip-path="url(#${id}v)">${dedans}</g><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${rx}" ry="${ry}" fill="none" stroke="${TRAIT}" stroke-width="${EP}"/>`;
 }
 
@@ -304,4 +302,13 @@ function chat(m, id) {
   return `<ellipse cx="0" cy="-1" rx="${f1(w + 12)}" ry="11" fill="#1a0b18" opacity=".28"/><g class="souffle ${zin ? 'agite' : ''}"><g transform="rotate(${zin ? -5 : 0})"><path d="${queue}" fill="none" stroke="${TRAIT}" stroke-width="28" stroke-linecap="round"/><path d="${queue}" fill="none" stroke="${pel}" stroke-width="20" stroke-linecap="round"/>${pattes}${corps}${capuche}${oreilles}${visage(m, id, 0, cy + 4, rx, ry)}${etoile(zin ? 8 : 0, cy - 84, 21, OR, zin ? 22 : 0)}${devant}</g></g>`;
 }
 
-export const dessiner = (m, id) => (m.type === 'chat' ? chat(m, id) : humain(m, id));
+/** Personnage illustré : une image détourée, et son contour pour le survol et les clics. */
+function illustre(m, id) {
+  const { src, largeur, gauche, contour } = m.image;
+  const H = m.hauteur, k = H; // l'image est décrite pour une hauteur de 1
+  const d = contour.map(([x, y], i) => `${i ? 'L' : 'M'}${p((x - gauche) * k, (y - 1) * k)}`).join('') + 'Z';
+  const pied = m.type === 'chat' ? 0.3 : 0.17;
+  return `<radialGradient id="${id}o"><stop offset="0" stop-color="#12060f" stop-opacity=".62"/><stop offset=".55" stop-color="#12060f" stop-opacity=".34"/><stop offset="1" stop-color="#12060f" stop-opacity="0"/></radialGradient><ellipse cx="0" cy="-5" rx="${f1(H * pied * 1.3)}" ry="${f1(H * 0.034)}" fill="url(#${id}o)"/><g class="souffle${m.trait === 'zinzin' ? ' agite' : ''}"><image href="${esc(src)}" x="${f1(-gauche * k)}" y="${f1(-H)}" width="${f1(largeur * k)}" height="${f1(H)}" preserveAspectRatio="none"/><path class="contour" d="${d}" fill="#000" fill-opacity="0"/></g>`;
+}
+
+export const dessiner = (m, id) => (m.image ? illustre(m, id) : m.type === 'chat' ? chat(m, id) : humain(m, id));

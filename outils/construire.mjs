@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { build } from 'esbuild';
-import { lireDonnees } from './donnees.mjs';
+import { lireDonnees, lireFond } from './donnees.mjs';
 import { chiffrer, dechiffrer, nouvelleCle } from '../src/chiffre.js';
 
 const args = process.argv.slice(2);
@@ -30,12 +30,19 @@ const css = `@font-face{font-family:'Berkshire Swash';src:${police('@fontsource/
 ${lire('src/style.css')}`;
 const js = (await build({ entryPoints: [path.join(racine, 'src/page.js')], bundle: true, format: 'iife', target: 'es2022', write: false, charset: 'utf8' })).outputFiles[0].text;
 
+// décors livrés avec le site : une image large pour l'ordinateur, une image haute pour le téléphone
+const decors = await Promise.all(JSON.parse(lire('src/decors/decors.json')).map(async ({ id, nom, neige, sol }) => {
+  const [paysage, portrait] = await Promise.all(['paysage', 'portrait'].map(async (f) => ({ sol: sol[f], ...await lireFond(path.join(racine, `src/decors/${id}-${f}.jpg`), 80) })));
+  return { id, nom, neige, paysage, portrait };
+}));
+
 const html = lire('src/index.html').toString()
   .replace('<!--STYLE-->', () => `<style>${css}</style>`)
-  .replace('<!--SCRIPT-->', () => `<script src="donnees.js"></script>\n<script>${js.replace(/<\/script/g, '<\\/script')}</script>`);
+  .replace('<!--SCRIPT-->', () => `<script src="donnees.js"></script>\n<script src="decors.js"></script>\n<script>${js.replace(/<\/script/g, '<\\/script')}</script>`);
 fs.mkdirSync(sortie, { recursive: true });
 fs.writeFileSync(path.join(sortie, 'index.html'), html);
 fs.writeFileSync(path.join(sortie, 'donnees.js'), `window.DONNEES=${JSON.stringify(publie).replace(/</g, '\\u003c')};\n`);
+fs.writeFileSync(path.join(sortie, 'decors.js'), `window.DECORS=${JSON.stringify(decors)};\n`);
 fs.writeFileSync(path.join(sortie, '.nojekyll'), '');
 fs.writeFileSync(path.join(sortie, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 

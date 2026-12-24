@@ -1,0 +1,5 @@
+[
+  { "id": "salon", "nom": "Le salon", "neige": false, "sol": { "paysage": 0.57, "portrait": 0.57 } },
+  { "id": "atelier", "nom": "L’atelier du Père Noël", "neige": false, "sol": { "paysage": 0.57, "portrait": 0.57 } },
+  { "id": "foret", "nom": "La forêt enneigée", "neige": true, "sol": { "paysage": 0.57, "portrait": 0.57 } }
+]

@@ -7,11 +7,11 @@ Une page de Noël pour une famille : une photo de groupe où chacun devient un p
 Copier `exemple/` sous le nom `donnees/`, puis remplacer son contenu :
 
 - `famille.csv` : le tableau des membres (de 1 à 20). La taille s'écrit en centimètres ou en mots (« Plutôt petite », « Très grande »), la corpulence en mots (« Mince avec un peu de ventre »).
-- `textes.json` : le nom de personnage, la description et le cadrage du visage de chaque membre. `titre` remplace le titre calculé.
-- `membres/` : une photo par membre, nommée `prenom-nom.jpg`, sans accent.
-- `fonds/` : des photos de salles, facultatives. Dans `textes.json`, `"fonds": { "salon": { "nom": "Chez nous", "sol": 0.7 } }` indique le nom affiché et la hauteur du sol (0 = haut, 1 = bas).
+- `textes.json` : le nom de personnage et la description de chaque membre. `titre` remplace le titre calculé.
+- `personnages/` : une illustration en pied par membre, nommée `prenom-nom.png`, sans accent, sur fond transparent. Sans illustration, le site dessine un personnage costumé avec les initiales du membre.
+- `fonds/` : des photos de salles, facultatives, qui s'ajoutent aux trois décors. Dans `textes.json`, `"fonds": { "salon": { "nom": "Chez nous", "sol": 0.7 } }` indique le nom affiché et la hauteur du sol (0 = haut, 1 = bas).
 
-Cadrage d'un visage : `x` et `y` placent le centre du visage (de 0 à 1), `hauteur` est la part de la photo à garder, `rotation` est en degrés, `lumiere` éclaircit (1 = inchangé).
+Les décors et les illustrations ont été créés avec un générateur d'images, à partir de descriptions écrites. Une bonne description précise le visage, les cheveux, les lunettes, le sourire, la silhouette, le costume et la pose, et demande un fond transparent.
 
 Types reconnus : Père Noël, Mère Noël, Renne, Lutin, Chat-pin. Caractéristiques reconnues : grognon, maladroit, à caractère, gourmand, gentil, cuisinier, sauvage, coquet, farceur, paresseux, câlin, zinzin.
 
@@ -31,6 +31,6 @@ GitHub Pages publie ensuite le dossier `docs/` de la branche `main`.
 
 ## Vie privée
 
-`docs/donnees.js` contient les noms, les textes et les visages, chiffrés (AES-GCM). La clé se trouve dans le lien, après `#cle=` ; le navigateur ne l'envoie pas au serveur. Sans elle, la page affiche seulement un message d'accueil. Toute personne qui a le lien complet voit le site.
+`docs/donnees.js` contient les noms, les textes et les illustrations, chiffrés (AES-GCM). La clé se trouve dans le lien, après `#cle=` ; le navigateur ne l'envoie pas au serveur. Sans elle, la page affiche seulement un message d'accueil. Toute personne qui a le lien complet voit le site.
 
 Le dossier `donnees/`, qui contient aussi la clé (`cle.txt`), est ignoré par Git. Il faut en garder une copie : si la clé est perdue, le QR code doit être refait.

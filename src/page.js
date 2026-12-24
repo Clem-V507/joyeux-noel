@@ -1,5 +1,5 @@
 import { dessiner, esc } from './personnages.js';
-import { DECORS, decorPhoto } from './decors.js';
+import { decorsLivres, dessinerDecor } from './decors.js';
 import { composer, nomsDeFamille, FORMATS } from './scene.js';
 import { dechiffrer } from './chiffre.js';
 
@@ -10,10 +10,6 @@ const calme = matchMedia('(prefers-reduced-motion: reduce)');
 let donnees, fonds, fond, format;
 
 const nomDuMembre = (m) => [m.prenom, m.nom].filter(Boolean).join(' ');
-
-function decor(f, W, H, id) {
-  return f.dessin ? f.dessin(W, H, id) : decorPhoto(f, W, H, id);
-}
 
 function groupe(id) {
   return composer(donnees.membres, format).map(({ m, x, y, s }) => {
@@ -27,14 +23,14 @@ const svg = (W, H, contenu, attr = '') => `<svg xmlns="http://www.w3.org/2000/sv
 function afficherScene() {
   format = etroit.matches ? 'portrait' : 'paysage';
   const [W, H] = FORMATS[format];
-  $('scene').innerHTML = svg(W, H, `<g id="decor">${decor(fond, W, H, 'd')}</g>${groupe('p')}`, `role="group" aria-label="La photo de famille"`);
+  $('scene').innerHTML = svg(W, H, `<g id="decor">${dessinerDecor(fond, W, H, 'd')}</g>${groupe('p')}`, `role="group" aria-label="La photo de famille"`);
   masquerBulle();
 }
 
 function choisirFond(f) {
   fond = f;
   const [W, H] = FORMATS[format];
-  document.getElementById('decor').innerHTML = decor(f, W, H, 'd');
+  document.getElementById('decor').innerHTML = dessinerDecor(f, W, H, 'd');
   for (const b of $('fonds').children) b.setAttribute('aria-pressed', b.dataset.id === f.id);
 }
 
@@ -51,7 +47,7 @@ function montrerBulle(g) {
   b.innerHTML = `${esc(m.personnage)}<small>Voir sa carte</small>`;
   b.hidden = false;
   const c = document.querySelector('.cadre').getBoundingClientRect();
-  const r = g.querySelector('.tete, .souffle').getBoundingClientRect();
+  const r = g.querySelector('.tete, .contour, .souffle').getBoundingClientRect();
   const demi = b.offsetWidth / 2 + 4;
   b.style.left = `${Math.max(demi, Math.min(c.width - demi - 20, r.left + r.width / 2 - c.left))}px`;
   b.style.top = `${Math.max(b.offsetHeight, r.top - c.top - 4)}px`;
@@ -103,7 +99,7 @@ function afficherCartes() {
   $('cartes').innerHTML = donnees.membres.map((m, i) => ({ m, i }))
     .sort((a, b) => a.m.animal - b.m.animal || a.m.generation - b.m.generation || a.i - b.i)
     .map(({ m, i }, rang) => {
-      const h = m.type === 'chat' ? 330 : m.hauteur + 130;
+      const h = (m.image ? m.hauteur : m.type === 'chat' ? 300 : m.hauteur + 100) + 34;
       return `<li class="carte" id="carte-${i}" tabindex="-1" style="--fond:${TEINTES[(rang + Math.floor(rang / 4)) % 4]}"><div class="dessin">${svg(400, h, `<g transform="translate(200 ${h - 18})">${dessiner(m, 'c' + i)}</g>`, `role="img" aria-label="${esc(nomDuMembre(m))} en ${esc(m.personnage)}"`)}</div><div class="texte"><h3>${esc(m.personnage)}</h3><p class="membre">${esc(nomDuMembre(m))}${m.surnom ? ` <span>« ${esc(m.surnom)} »</span>` : ''}</p><p>${esc(m.description)}</p></div></li>`;
     }).join('');
 }
@@ -150,7 +146,7 @@ async function fabriquerImage() {
     let px = (W + 2 * marge - larg) / 2;
     li.forEach((m, i) => { if (i) px += esp(li[i - 1], m); x.fillStyle = m.nom ? '#f0b840' : '#fff8ea'; police(m); x.fillText(m.t, px, marge + taille * 0.85 + n * taille * 1.16); px += m.l; });
   });
-  const image = await charger(URL.createObjectURL(new Blob([svg(W, H, decor(fond, W, H, 'd') + groupe('p'), `width="${W * e}" height="${H * e}"`)], { type: 'image/svg+xml' })));
+  const image = await charger(URL.createObjectURL(new Blob([svg(W, H, dessinerDecor(fond, W, H, 'd') + groupe('p'), `width="${W * e}" height="${H * e}"`)], { type: 'image/svg+xml' })));
   const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
   // Safari dessine parfois le SVG avant d'avoir décodé les photos qu'il contient : on redessine.
   for (let i = 0; i < (safari ? 4 : 1); i++) {
@@ -193,12 +189,12 @@ function montrerImage(blob) {
 function demarrer(d) {
   donnees = d;
   donnees.membres.forEach((m) => { m.initiales = (m.prenom?.[0] || '') + (m.nom?.[0] || ''); });
-  fonds = [...(d.fonds || []), ...DECORS];
+  fonds = [...(d.fonds || []), ...decorsLivres()];
   fond = fonds.find((f) => f.id === d.fondInitial) || fonds[0];
   const noms = nomsDeFamille(d.membres);
   $('titre').innerHTML = d.titre ? esc(d.titre) : `Joyeux Noël à toute la famille <span class="noms">${noms.map((n) => `<span class="nom">${esc(n)}</span>`).join(' ')}</span> !`;
   document.title = d.titre || `Joyeux Noël à toute la famille ${noms.join(' ')} !`;
-  $('fonds').innerHTML = fonds.map((f, i) => `<button type="button" data-id="${esc(f.id)}" aria-pressed="${f === fond}">${svg(1600, 1000, decor(f, 1600, 1000, 'v' + i), 'aria-hidden="true"')}${esc(f.nom)}</button>`).join('');
+  $('fonds').innerHTML = fonds.map((f, i) => `<button type="button" data-id="${esc(f.id)}" aria-pressed="${f === fond}">${svg(1600, 1000, dessinerDecor(f, 1600, 1000, 'v' + i), 'aria-hidden="true"')}${esc(f.nom)}</button>`).join('');
   $('accueil').hidden = true;
   $('site').hidden = false;
   afficherScene();

@@ -25,6 +25,7 @@ button { font: inherit; cursor: pointer; }
 #scene svg { display: block; width: 100%; height: auto; border-radius: 9px; user-select: none; -webkit-user-select: none; }
 #bulle { position: absolute; transform: translate(-50%, -100%); background: var(--neige); color: var(--encre); padding: 6px 14px; border-radius: 12px; font-weight: 800; font-size: 17px; line-height: 1.25; text-align: center; width: max-content; max-width: 220px; pointer-events: none; box-shadow: 0 4px 16px #0006; z-index: 2; }
 #bulle small { display: block; font-size: 16px; font-weight: 600; }
+.perso image { pointer-events: none; }
 .perso { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .perso .mouv { transform-box: view-box; transform-origin: 0 0; transition: transform .25s; }
 .perso.actif .mouv { transform: scale(1.07); filter: drop-shadow(0 0 7px #ffe08a) drop-shadow(0 0 14px #ffe08a); }

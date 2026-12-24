@@ -55,7 +55,7 @@ test('chiffrement : illisible sans la bonne clé', async () => {
 test('famille fictive : complète, sans âge ni taille publiés', async () => {
   const { donnees, alertes } = await lireDonnees('exemple');
   assert.equal(donnees.membres.length, 12);
-  assert.ok(alertes.every((a) => a.includes('photo')));
+  assert.ok(alertes.every((a) => a.includes('illustration')));
   for (const m of donnees.membres) {
     const mots = m.description.split(/\s+/).length;
     assert.ok(mots >= 25 && mots <= 45, `${m.prenom} : ${mots} mots`);
