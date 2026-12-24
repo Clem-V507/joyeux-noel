@@ -1,18 +1,17 @@
 import { dessiner, esc } from './personnages.js';
 import { decorsLivres, dessinerDecor } from './decors.js';
-import { composer, nomsDeFamille, FORMATS } from './scene.js';
+import { composer, dimensions, nomsDeFamille, FORMATS } from './scene.js';
 import { dechiffrer } from './chiffre.js';
 
 const $ = (id) => document.getElementById(id);
 const TEINTES = ['#f6d7cf', '#cfe6d8', '#fbe3b0', '#cfe2f0'];
-const etroit = matchMedia('(max-width: 760px), (max-aspect-ratio: 1/1)');
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
-let donnees, fonds, fond, format;
+let donnees, fonds, fond, W, H; // W x H : dimensions du dessin à l'écran
 
 const nomDuMembre = (m) => [m.prenom, m.nom].filter(Boolean).join(' ');
 
-function groupe(id) {
-  return composer(donnees.membres, format).map(({ m, x, y, s }) => {
+function groupe(id, W, H) {
+  return composer(donnees.membres, W, H).map(({ m, x, y, s }) => {
     const i = donnees.membres.indexOf(m);
     return `<g class="perso" data-i="${i}" tabindex="0" role="link" aria-label="${esc(m.personnage)}, ${esc(nomDuMembre(m))}. Voir sa carte." transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})"><g class="mouv">${dessiner(m, id + i)}</g></g>`;
   }).join('');
@@ -21,15 +20,16 @@ function groupe(id) {
 const svg = (W, H, contenu, attr = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" ${attr}>${contenu}</svg>`;
 
 function afficherScene() {
-  format = etroit.matches ? 'portrait' : 'paysage';
-  const [W, H] = FORMATS[format];
-  $('scene').innerHTML = svg(W, H, `<g id="decor">${dessinerDecor(fond, W, H, 'd')}</g>${groupe('p')}`, `role="group" aria-label="La photo de famille"`);
+  const zone = $('scene').getBoundingClientRect();
+  const [w, h] = dimensions(zone.width, zone.height);
+  if (W && Math.abs(w / h / (W / H) - 1) < 0.02) return;
+  [W, H] = [w, h];
+  $('scene').innerHTML = svg(W, H, `<g id="decor">${dessinerDecor(fond, W, H, 'd')}</g>${groupe('p', W, H)}`, `role="group" aria-label="La photo de famille" preserveAspectRatio="xMidYMax slice"`);
   masquerBulle();
 }
 
 function choisirFond(f) {
   fond = f;
-  const [W, H] = FORMATS[format];
   document.getElementById('decor').innerHTML = dessinerDecor(f, W, H, 'd');
   for (const b of $('fonds').children) b.setAttribute('aria-pressed', b.dataset.id === f.id);
 }
@@ -49,8 +49,8 @@ function montrerBulle(g) {
   const c = document.querySelector('.cadre').getBoundingClientRect();
   const r = g.querySelector('.tete, .contour, .souffle').getBoundingClientRect();
   const demi = b.offsetWidth / 2 + 4;
-  b.style.left = `${Math.max(demi, Math.min(c.width - demi - 20, r.left + r.width / 2 - c.left))}px`;
-  b.style.top = `${Math.max(b.offsetHeight, r.top - c.top - 4)}px`;
+  b.style.left = `${Math.max(demi, Math.min(c.width - demi, r.left + r.width / 2 - c.left))}px`;
+  b.style.top = `${Math.max(b.offsetHeight + 4, r.top - c.top - 4)}px`;
 }
 function masquerBulle() {
   actif?.classList.remove('actif');
@@ -107,13 +107,14 @@ function afficherCartes() {
 // --- téléchargement : image fixe, avec le titre, sans les boutons
 const charger = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
 async function fabriquerImage() {
-  const [W, H] = FORMATS[format];
+  const portrait = W < H;
+  const [L, HI] = FORMATS[portrait ? 'portrait' : 'paysage'];
   const e = 2, marge = 40;
   await Promise.all([document.fonts.load('60px "Berkshire Swash"'), document.fonts.load('900 13px "Nunito Variable"')]).catch(() => {});
   const cv = document.createElement('canvas');
   const x = cv.getContext('2d');
   // titre : lignes coupées entre les mots, jamais dans un nom composé
-  const taille = format === 'portrait' ? 60 : 66;
+  const taille = portrait ? 60 : 66;
   const police = (m) => { x.font = m.nom ? `900 ${taille * 0.86}px "Nunito Variable", sans-serif` : `${taille}px "Berkshire Swash", Georgia, serif`; };
   const mots = donnees.titre ? donnees.titre.split(' ').map((t) => ({ t })) : ['Joyeux', 'Noël', 'à', 'toute', 'la', 'famille'].map((t) => ({ t })).concat(nomsDeFamille(donnees.membres).map((t) => ({ t, nom: true })), { t: '!' });
   const esp = (a, b) => (a.nom || b.nom ? taille * 0.46 : taille * 0.26);
@@ -128,33 +129,37 @@ async function fabriquerImage() {
     return lignes;
   };
   // lignes équilibrées : la largeur la plus courte qui garde le même nombre de lignes
-  let lignes = couper(W);
-  for (let max = W - 20; max > W / 3; max -= 20) {
+  let lignes = couper(L - 60);
+  for (let max = L - 80; max > L / 3; max -= 20) {
     const essai = couper(max);
     if (essai.length > lignes.length) break;
     lignes = essai;
   }
-  const haut = marge + lignes.length * taille * 1.16 + 22;
-  cv.width = (W + 2 * marge) * e;
-  cv.height = (haut + H + marge) * e;
+  const haut = marge + lignes.length * taille * 1.16;
+  cv.width = L * e;
+  cv.height = (haut + HI) * e;
   x.scale(e, e);
   x.fillStyle = '#0f3b30';
   x.fillRect(0, 0, cv.width, cv.height);
   x.textBaseline = 'alphabetic';
   lignes.forEach((li, n) => {
     const larg = li.reduce((s, m, i) => s + m.l + (i ? esp(li[i - 1], m) : 0), 0);
-    let px = (W + 2 * marge - larg) / 2;
+    let px = (L - larg) / 2;
     li.forEach((m, i) => { if (i) px += esp(li[i - 1], m); x.fillStyle = m.nom ? '#f0b840' : '#fff8ea'; police(m); x.fillText(m.t, px, marge + taille * 0.85 + n * taille * 1.16); px += m.l; });
   });
-  const image = await charger(URL.createObjectURL(new Blob([svg(W, H, dessinerDecor(fond, W, H, 'd') + groupe('p'), `width="${W * e}" height="${H * e}"`)], { type: 'image/svg+xml' })));
+  const image = await charger(URL.createObjectURL(new Blob([svg(L, HI, dessinerDecor(fond, L, HI, 'd') + groupe('p', L, HI), `width="${L * e}" height="${HI * e}"`)], { type: 'image/svg+xml' })));
   const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
   // Safari dessine parfois le SVG avant d'avoir décodé les photos qu'il contient : on redessine.
   for (let i = 0; i < (safari ? 4 : 1); i++) {
     if (i) await new Promise((r) => setTimeout(r, 250));
-    x.fillStyle = '#fff8ea';
-    x.fillRect(marge - 10, haut - 10, W + 20, H + 20);
-    x.drawImage(image, marge, haut, W, H);
+    x.drawImage(image, 0, haut, L, HI);
   }
+  // le haut du décor se fond dans la couleur du titre, comme à l'écran
+  const fondu = x.createLinearGradient(0, haut, 0, haut + 90);
+  fondu.addColorStop(0, '#0f3b30');
+  fondu.addColorStop(1, '#0f3b3000');
+  x.fillStyle = fondu;
+  x.fillRect(0, haut - 1, L, 92);
   return new Promise((ok, ko) => cv.toBlob((b) => (b ? ok(b) : ko(new Error('image vide'))), 'image/png'));
 }
 async function telecharger() {
@@ -194,7 +199,7 @@ function demarrer(d) {
   const noms = nomsDeFamille(d.membres);
   $('titre').innerHTML = d.titre ? esc(d.titre) : `Joyeux Noël à toute la famille <span class="noms">${noms.map((n) => `<span class="nom">${esc(n)}</span>`).join(' ')}</span> !`;
   document.title = d.titre || `Joyeux Noël à toute la famille ${noms.join(' ')} !`;
-  $('fonds').innerHTML = fonds.map((f, i) => `<button type="button" data-id="${esc(f.id)}" aria-pressed="${f === fond}">${svg(1600, 1000, dessinerDecor(f, 1600, 1000, 'v' + i), 'aria-hidden="true"')}${esc(f.nom)}</button>`).join('');
+  $('fonds').innerHTML = fonds.map((f, i) => `<button type="button" data-id="${esc(f.id)}" aria-pressed="${f === fond}">${svg(1600, 1000, dessinerDecor(f, 1600, 1000, 'v' + i), 'aria-hidden="true"')}<span>${esc(f.nom)}</span></button>`).join('');
   $('accueil').hidden = true;
   $('site').hidden = false;
   afficherScene();
@@ -203,7 +208,7 @@ function demarrer(d) {
   $('fonds').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) choisirFond(fonds.find((f) => f.id === b.dataset.id)); });
   $('telecharger').addEventListener('click', telecharger);
   $('fermer').addEventListener('click', () => $('apercu').close());
-  etroit.addEventListener('change', afficherScene);
+  new ResizeObserver(afficherScene).observe($('scene'));
   const fl = $('fleche');
   const sens = () => {
     const bas = $('famille').getBoundingClientRect().top < innerHeight * 0.5;

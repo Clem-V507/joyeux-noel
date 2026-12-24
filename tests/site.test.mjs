@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { composer, nomsDeFamille, FORMATS } from '../src/scene.js';
+import { composer, dimensions, nomsDeFamille } from '../src/scene.js';
 import { dessiner } from '../src/personnages.js';
 import { chiffrer, dechiffrer, nouvelleCle } from '../src/chiffre.js';
 import { lireCsv, lireDonnees, silhouette, taille } from '../outils/donnees.mjs';
@@ -27,10 +27,10 @@ test('silhouette : les mots du tableau deviennent des cotes', () => {
 
 test('scène : de 1 à 20 membres, chacun une fois, dans le cadre, aucun visage caché', () => {
   const types = ['pere-noel', 'mere-noel', 'renne', 'lutin', 'lutin', 'renne', 'lutin'];
-  for (const format of ['paysage', 'portrait']) for (let n = 1; n <= 20; n++) {
-    const membres = Array.from({ length: n }, (_, i) => ({ type: i % 6 === 5 ? 'chat' : types[i % 7], generation: 1 + (i % 3), hauteur: i % 6 === 5 ? 230 : 400 + ((i * 37) % 100) }));
-    const [W, H] = FORMATS[format];
-    const place = composer(membres, format);
+  for (const [l, h] of [[1600, 1000], [1000, 1250], [390, 470], [768, 800], [2600, 1000]]) for (let n = 1; n <= 20; n++) {
+    const membres = Array.from({ length: n }, (_, i) => ({ type: i % 6 === 5 ? 'chat' : types[i % 7], generation: 1 + (i % 3), corps: (i * 37) % 60, hauteur: i % 6 === 5 ? 230 : 400 + ((i * 37) % 100) }));
+    const [W, H] = dimensions(l, h), format = `${W}x${H}`;
+    const place = composer(membres, W, H);
     assert.equal(new Set(place.map((q) => q.m)).size, n);
     const tete = (q) => q.m.type === 'chat' ? { x: q.x, y: q.y - q.m.hauteur * 0.6 * q.s, r: 47 * q.s, h: 66 * q.s } : { x: q.x, y: q.y - (q.m.hauteur - 78) * q.s, r: 53 * q.s, h: 69 * q.s };
     place.forEach((q, i) => {

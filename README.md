@@ -9,6 +9,7 @@ Copier `exemple/` sous le nom `donnees/`, puis remplacer son contenu :
 - `famille.csv` : le tableau des membres (de 1 à 20). La taille s'écrit en centimètres ou en mots (« Plutôt petite », « Très grande »), la corpulence en mots (« Mince avec un peu de ventre »).
 - `textes.json` : le nom de personnage et la description de chaque membre. `titre` remplace le titre calculé.
 - `personnages/` : une illustration en pied par membre, nommée `prenom-nom.png`, sans accent, sur fond transparent. Sans illustration, le site dessine un personnage costumé avec les initiales du membre.
+  Si un chapeau ou des bois faussent la taille d'un personnage, `yeux` dans `textes.json` donne la hauteur de ses yeux dans l'image (0 = haut, 1 = bas).
 - `fonds/` : des photos de salles, facultatives, qui s'ajoutent aux trois décors. Dans `textes.json`, `"fonds": { "salon": { "nom": "Chez nous", "sol": 0.7 } }` indique le nom affiché et la hauteur du sol (0 = haut, 1 = bas).
 
 Les décors et les illustrations ont été créés avec un générateur d'images, à partir de descriptions écrites. Une bonne description précise le visage, les cheveux, les lunettes, le sourire, la silhouette, le costume et la pose, et demande un fond transparent.
