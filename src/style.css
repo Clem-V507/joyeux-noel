@@ -11,7 +11,9 @@ button { font: inherit; cursor: pointer; }
 #photo > #decor { position: absolute; inset: 0; overflow: hidden; }
 #decor svg { display: block; width: 100%; height: 100%; }
 #titre { font-size: clamp(28px, min(4.2vw, 5.4vh), 62px); line-height: 1.16; text-align: center; padding: clamp(24px, 4.6vh, 46px) clamp(20px, 6vw, 130px); z-index: 1; text-shadow: 0 1px 2px #140803, 0 2px 5px #140803e6, 0 0 14px #140803e6, 0 0 26px #140803cc; pointer-events: none; }
-#titre .noms { color: #ffd66b; font: 900 .84em/1.16 'Cinzel Decorative', Georgia, serif; }
+#titre .noms { display: inline-block; margin-top: .14em; color: #ffd66b; font: 900 .84em/1.16 'Cinzel Decorative', Georgia, serif; }
+#titre .fin { color: var(--neige); font: 400 1.19em/1 'Berkshire Swash', Georgia, serif; }
+#titre .tiret { margin-left: .14em; }
 #titre .nom { white-space: nowrap; margin-inline: .16em; word-spacing: .12em; }
 /* le décor couvre toute la première page ; le groupe se tient entre le titre et les boutons */
 .cadre { position: relative; flex: 1 1 auto; display: flex; min-height: max(300px, 100vw / 3.6); max-height: 68vw; }
@@ -44,10 +46,11 @@ button { font: inherit; cursor: pointer; }
 .carte .dessin { background: var(--fond); }
 .carte svg { display: block; width: 100%; height: 400px; }
 .carte .texte { padding: 18px 22px 26px; }
-.carte h3 { font-size: 29px; color: var(--rouge); }
-.carte .membre { font-weight: 800; margin: 6px 0 10px; }
+.carte h3 { font-size: 25px; color: var(--rouge); text-align: center; }
+.carte .membre { font-weight: 800; margin: 6px 0 12px; text-align: center; }
 .carte .membre span { font-weight: 600; }
 .carte p { margin: 0; }
+.carte .description { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
 .carte.vedette { animation: vedette 2.4s ease-out; }
 @keyframes vedette { 0%, 60% { box-shadow: 0 0 0 7px var(--or), 0 10px 40px #f0b84099; } }
 

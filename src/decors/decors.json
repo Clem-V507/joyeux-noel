@@ -1,5 +1,5 @@
 [
-  { "id": "salon", "nom": "Le salon", "neige": false, "sol": { "paysage": 0.57, "portrait": 0.57 } },
-  { "id": "atelier", "nom": "L’atelier du Père Noël", "neige": false, "sol": { "paysage": 0.57, "portrait": 0.57 } },
-  { "id": "foret", "nom": "La forêt enneigée", "neige": true, "sol": { "paysage": 0.57, "portrait": 0.57 } }
+  {"id": "salon", "nom": "Le salon", "neige": false, "sol": {"paysage": 0.515, "portrait": 0.45}},
+  {"id": "atelier", "nom": "L’atelier du Père Noël", "neige": false, "sol": {"paysage": 0.505, "portrait": 0.475}},
+  {"id": "foret", "nom": "La forêt enneigée", "neige": true, "sol": {"paysage": 0.52, "portrait": 0.47}}
 ]

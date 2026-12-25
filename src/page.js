@@ -114,7 +114,7 @@ function afficherCartes() {
     .sort((a, b) => a.m.animal - b.m.animal || a.m.generation - b.m.generation || a.i - b.i)
     .map(({ m, i }, rang) => {
       const h = (m.image ? m.hauteur : m.type === 'chat' ? 300 : m.hauteur + 100) + 34;
-      return `<li class="carte" id="carte-${i}" tabindex="-1" style="--fond:${TEINTES[(rang + Math.floor(rang / 4)) % 4]}"><div class="dessin">${svg(400, h, `<g transform="translate(200 ${h - 18})">${dessiner(m, 'c' + i)}</g>`, `role="img" aria-label="${esc(nomDuMembre(m))} en ${esc(m.personnage)}"`)}</div><div class="texte"><h3>${esc(m.personnage)}</h3><p class="membre">${esc(nomDuMembre(m))}${m.surnom ? ` <span>« ${esc(m.surnom)} »</span>` : ''}</p><p>${esc(m.description)}</p></div></li>`;
+      return `<li class="carte" id="carte-${i}" tabindex="-1" style="--fond:${TEINTES[(rang + Math.floor(rang / 4)) % 4]}"><div class="dessin">${svg(400, h, `<g transform="translate(200 ${h - 18})">${dessiner(m, 'c' + i)}</g>`, `role="img" aria-label="${esc(nomDuMembre(m))} en ${esc(m.personnage)}"`)}</div><div class="texte"><h3>${esc(m.personnage)}</h3><p class="membre">${esc(nomDuMembre(m))}${m.surnom ? ` <span>« ${esc(m.surnom)} »</span>` : ''}</p><p class="description">${esc(m.description)}</p></div></li>`;
     }).join('');
 }
 
@@ -130,7 +130,7 @@ async function fabriquerImage() {
   // titre : lignes coupées entre les mots, jamais dans un nom composé
   const taille = portrait ? 62 : 66;
   const police = (m) => { x.font = m.nom ? `900 ${taille * 0.84}px "Cinzel Decorative", Georgia, serif` : `${taille}px "Berkshire Swash", Georgia, serif`; };
-  const mots = donnees.titre ? donnees.titre.split(' ').map((t) => ({ t })) : ['Joyeux', 'Noël', 'à', 'toute', 'la', 'famille'].map((t) => ({ t })).concat(nomsDeFamille(donnees.membres).map((t) => ({ t: orner(t), nom: true })), { t: '!' });
+  const mots = donnees.titre ? donnees.titre.split(' ').map((t) => ({ t })) : ['Joyeux', 'Noël', 'à', 'toute', 'la', 'famille'].map((t) => ({ t })).concat(nomsDeFamille(donnees.membres).map((t, i, l) => ({ t: orner(t) + (i < l.length - 1 ? '\u2002–' : ''), nom: true, saut: !i })), { t: '!' });
   const esp = (a, b) => (a.nom || b.nom ? taille * 0.46 : taille * 0.26);
   for (const m of mots) { police(m); m.l = x.measureText(m.t).width; }
   const couper = (max) => {
@@ -138,7 +138,7 @@ async function fabriquerImage() {
     let l = 0;
     for (const m of mots) {
       const cour = lignes.at(-1), ajout = cour.length ? esp(cour.at(-1), m) + m.l : m.l;
-      if (cour.length && l + ajout > max) { lignes.push([m]); l = m.l; } else { cour.push(m); l += ajout; }
+      if (cour.length && (m.saut || l + ajout > max)) { lignes.push([m]); l = m.l; } else { cour.push(m); l += ajout; }
     }
     return lignes;
   };
@@ -208,8 +208,8 @@ function demarrer(d) {
   fonds = [...(d.fonds || []), ...decorsLivres()];
   fond = fonds.find((f) => f.id === d.fondInitial) || fonds[0];
   const noms = nomsDeFamille(d.membres);
-  $('titre').innerHTML = d.titre ? esc(d.titre) : `Joyeux Noël à toute la famille <span class="noms">${noms.map((n) => `<span class="nom">${esc(orner(n))}</span>`).join(' ')}</span> !`;
-  document.title = d.titre || `Joyeux Noël à toute la famille ${noms.join(' ')} !`;
+  $('titre').innerHTML = d.titre ? esc(d.titre) : `Joyeux Noël à toute la famille <span class="noms">${noms.map((n, i) => `<span class="nom">${esc(orner(n))}${i < noms.length - 1 ? ' <span class="tiret">–</span>' : ''}</span>`).join(' ')} <span class="fin">!</span></span>`;
+  document.title = d.titre || `Joyeux Noël à toute la famille ${noms.join(' – ')} !`;
   $('fonds').innerHTML = fonds.map((f, i) => `<button type="button" data-id="${esc(f.id)}" aria-pressed="${f === fond}">${svg(1600, 1000, dessinerDecor(f, 1600, 1000, 'v' + i), 'aria-hidden="true"')}<span>${esc(f.nom)}</span></button>`).join('');
   $('accueil').hidden = true;
   $('site').hidden = false;
