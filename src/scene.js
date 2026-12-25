@@ -45,7 +45,7 @@ function epaules(m) {
  * à peine surélevé, si bien que tous les visages sont presque à la même hauteur.
  */
 function photoSerree(devant, fond) {
-  const SERRE = 0.92, MONTEE = 32, LOIN = 0.98;
+  const SERRE = 0.76, MONTEE = 36, LOIN = 0.98;
   const xs = [0];
   for (let i = 1; i < devant.length; i++) xs.push(xs[i - 1] + SERRE * (epaules(devant[i - 1])[1] + epaules(devant[i])[0]));
   const creux = xs.slice(1).map((x, i) => (x + xs[i]) / 2);

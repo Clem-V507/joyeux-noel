@@ -23,13 +23,13 @@ const svg = (W, H, contenu, attr = '') => `<svg xmlns="http://www.w3.org/2000/sv
 function afficherDecor() {
   const page = $('photo').getBoundingClientRect(), y = (el, part) => { const b = el.getBoundingClientRect(); return b.top - page.top + b.height * part; };
   const k = 1000 / Math.min(page.width, page.height), L = page.width * k, HT = page.height * k;
-  const cadre = document.querySelector('.cadre'), titre = $('titre');
+  const cadre = document.querySelector('.cadre');
   const [haut, bas] = teintes(fond, L, HT), style = document.documentElement.style;
   style.setProperty('--haut', haut);
   style.setProperty('--bas', bas);
   document.querySelector('meta[name=theme-color]').content = haut;
   $('decor').innerHTML = svg(L, HT, dessinerDecor(fond, L, HT, 'd', y(cadre, SOL) * k)
-    + voile(fond, L, HT, 'f', { titre: y(titre, 0.6) * k, haut: y(cadre, 0.3) * k, pieds: y(cadre, 0.8) * k, boutons: y($('fonds'), 0.5) * k }), 'aria-hidden="true" preserveAspectRatio="none"');
+    + voile(fond, L, HT, 'f', { pieds: y(cadre, 0.8) * k, boutons: y($('fonds'), 0.5) * k }), 'aria-hidden="true" preserveAspectRatio="none"');
 }
 
 function afficherScene() {
@@ -155,7 +155,7 @@ async function fabriquerImage() {
   x.scale(e, e);
   // le décor passe aussi derrière le titre
   const HT = haut + HI;
-  const contenu = dessinerDecor(fond, L, HT, 'd', haut + HI * SOL) + voile(fond, L, HT, 'f', { titre: haut * 0.6, haut: haut + HI * 0.3, pieds: haut + HI * 0.86, boutons: HT + HI * 0.12 }) + `<g transform="translate(0 ${haut})">${groupe('p', L, HI)}</g>`;
+  const contenu = dessinerDecor(fond, L, HT, 'd', haut + HI * SOL) + voile(fond, L, HT, 'f', { pieds: haut + HI * 0.86, boutons: HT + HI * 0.12 }) + `<g transform="translate(0 ${haut})">${groupe('p', L, HI)}</g>`;
   const image = await charger(URL.createObjectURL(new Blob([svg(L, HT, contenu, `width="${L * e}" height="${HT * e}"`)], { type: 'image/svg+xml' })));
   const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
   // Safari dessine parfois le SVG avant d'avoir décodé les photos qu'il contient : on redessine.
@@ -163,13 +163,13 @@ async function fabriquerImage() {
     if (i) await new Promise((r) => setTimeout(r, 250));
     x.drawImage(image, 0, 0, L, HT);
   }
-  x.shadowColor = '#0009';
-  x.shadowBlur = 16;
+  x.shadowColor = '#1a0a04';
+  x.shadowBlur = 26;
   x.textBaseline = 'alphabetic';
   lignes.forEach((li, n) => {
     const larg = li.reduce((s, m, i) => s + m.l + (i ? esp(li[i - 1], m) : 0), 0);
     let px = (L - larg) / 2;
-    li.forEach((m, i) => { if (i) px += esp(li[i - 1], m); x.fillStyle = m.nom ? '#f8c95c' : '#fff8ea'; police(m); x.fillText(m.t, px, marge + taille * 0.85 + n * taille * 1.16); px += m.l; });
+    li.forEach((m, i) => { if (i) px += esp(li[i - 1], m); x.fillStyle = m.nom ? '#ffd66b' : '#fff8ea'; police(m); for (let k = 0; k < 3; k++) x.fillText(m.t, px, marge + taille * 0.85 + n * taille * 1.16); px += m.l; });
   });
   return new Promise((ok, ko) => cv.toBlob((b) => (b ? ok(b) : ko(new Error('image vide'))), 'image/png'));
 }

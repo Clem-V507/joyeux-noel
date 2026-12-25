@@ -10,8 +10,8 @@ button { font: inherit; cursor: pointer; }
 #photo > * { position: relative; }
 #photo > #decor { position: absolute; inset: 0; overflow: hidden; }
 #decor svg { display: block; width: 100%; height: 100%; }
-#titre { font-size: clamp(28px, min(4.2vw, 5.4vh), 62px); line-height: 1.16; text-align: center; padding: clamp(24px, 4.6vh, 46px) clamp(20px, 6vw, 130px); z-index: 1; text-shadow: 0 2px 10px #0007; pointer-events: none; }
-#titre .noms { color: #f8c95c; font: 900 .84em/1.16 'Cinzel Decorative', Georgia, serif; }
+#titre { font-size: clamp(28px, min(4.2vw, 5.4vh), 62px); line-height: 1.16; text-align: center; padding: clamp(24px, 4.6vh, 46px) clamp(20px, 6vw, 130px); z-index: 1; text-shadow: 0 1px 2px #140803, 0 2px 5px #140803e6, 0 0 14px #140803e6, 0 0 26px #140803cc; pointer-events: none; }
+#titre .noms { color: #ffd66b; font: 900 .84em/1.16 'Cinzel Decorative', Georgia, serif; }
 #titre .nom { white-space: nowrap; margin-inline: .16em; word-spacing: .12em; }
 /* le décor couvre toute la première page ; le groupe se tient entre le titre et les boutons */
 .cadre { position: relative; flex: 1 1 auto; display: flex; min-height: max(300px, 100vw / 3.6); max-height: 68vw; }

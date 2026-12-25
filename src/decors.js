@@ -67,12 +67,12 @@ export function dessinerDecor(fond, W, H, id, ligne = H * SOL) {
 export const teintes = (fond, W, H) => { const { haut, bas } = fond.paysage ? (W > H ? fond.paysage : fond.portrait) : fond; return [haut, bas]; };
 
 /**
- * Voile très progressif dans ces couleurs, derrière le titre et derrière les boutons, pour que le texte reste lisible.
- * Il s'efface entre `titre` et `haut`, puis revient entre `pieds` et `boutons`.
+ * Voile très progressif derrière les boutons, pour que leur texte reste lisible : il apparaît entre `pieds` et `boutons`.
+ * Le haut du décor reste intact ; l'ombre portée du titre suffit à le détacher.
  */
-export function voile(fond, W, H, id, { titre, haut, pieds, boutons }) {
-  const [cHaut, cBas] = teintes(fond, W, H);
+export function voile(fond, W, H, id, { pieds, boutons }) {
+  const [, cBas] = teintes(fond, W, H);
   const doux = (a, b, de, vers) => Array.from({ length: 9 }, (_, i) => [a + ((b - a) * i) / 8, de + (vers - de) * (1 - Math.cos((Math.PI * i) / 8)) / 2]);
   const bande = (n, couleur, points) => `<linearGradient id="${id}${n}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="${f(H)}">${points.map(([y, o]) => `<stop offset="${(y / H).toFixed(4)}" stop-color="${couleur}" stop-opacity="${o.toFixed(3)}"/>`).join('')}</linearGradient><rect x="-2" y="-2" width="${f(W + 4)}" height="${f(H + 4)}" fill="url(#${id}${n})"/>`;
-  return bande('h', cHaut, [[0, 0.78], ...doux(titre, haut, 0.74, 0)]) + bande('b', cBas, [...doux(pieds, boutons, 0, 0.86), [H, 1]]);
+  return bande('b', cBas, [...doux(pieds, boutons, 0, 0.86), [H, 1]]);
 }
