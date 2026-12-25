@@ -88,6 +88,18 @@ function ouvrirCarte(i) {
   carte.classList.remove('vedette');
   void carte.offsetWidth;
   carte.classList.add('vedette');
+  // le geste attend que le défilement ait amené la carte à l'écran
+  setTimeout(() => jouerGeste(carte), 700);
+}
+
+/** Joue une seule fois le geste du personnage ; un geste en cours n'est pas interrompu. */
+function jouerGeste(carte) { carte.classList.add('geste'); }
+function brancherCartes() {
+  for (const c of $('cartes').children) {
+    c.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') jouerGeste(c); });
+    c.addEventListener('click', () => jouerGeste(c));
+    c.addEventListener('animationend', (e) => { if (e.animationName.startsWith('geste-')) c.classList.remove('geste'); });
+  }
 }
 
 function brancherScene() {
@@ -113,7 +125,7 @@ function afficherCartes() {
   $('cartes').innerHTML = donnees.membres.map((m, i) => ({ m, i }))
     .sort((a, b) => a.m.animal - b.m.animal || a.m.generation - b.m.generation || a.i - b.i)
     .map(({ m, i }, rang) => {
-      const h = (m.image ? m.hauteur : m.type === 'chat' ? 300 : m.hauteur + 100) + 34;
+      const h = (m.image ? m.hauteur : m.type === 'chat' ? 300 : m.hauteur + 100) + 58;
       return `<li class="carte" id="carte-${i}" tabindex="-1" style="--fond:${TEINTES[(rang + Math.floor(rang / 4)) % 4]}"><div class="dessin">${svg(400, h, `<g transform="translate(200 ${h - 18})">${dessiner(m, 'c' + i)}</g>`, `role="img" aria-label="${esc(nomDuMembre(m))} en ${esc(m.personnage)}"`)}</div><div class="texte"><h3>${esc(m.personnage)}</h3><p class="membre">${esc(nomDuMembre(m))}${m.surnom ? ` <span>« ${esc(m.surnom)} »</span>` : ''}</p><p class="description">${esc(m.description)}</p></div></li>`;
     }).join('');
 }
@@ -216,6 +228,7 @@ function demarrer(d) {
   afficherScene();
   afficherCartes();
   brancherScene();
+  brancherCartes();
   $('fonds').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) choisirFond(fonds.find((f) => f.id === b.dataset.id)); });
   $('telecharger').addEventListener('click', telecharger);
   $('fermer').addEventListener('click', () => $('apercu').close());

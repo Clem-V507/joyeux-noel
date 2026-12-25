@@ -64,10 +64,35 @@ dialog img { display: block; max-width: 100%; max-height: 62vh; margin: 14px aut
 .accueil h1 { font-size: 52px; }
 .accueil p { max-width: 30em; font-size: 19px; margin: 0; }
 
-.souffle { transform-box: fill-box; transform-origin: 50% 100%; animation: souffle 3.6s ease-in-out infinite alternate; }
-/* même mouvement pour tous, simplement décalé dans le temps */
-.perso:nth-of-type(3n) .souffle { animation-delay: -1.2s; }
-.perso:nth-of-type(3n + 1) .souffle { animation-delay: -2.4s; }
+.souffle { transform-box: fill-box; transform-origin: 50% 100%; }
+/* photo : un léger mouvement continu, propre à chaque caractère, de même ampleur pour tous et pieds posés au sol */
+.perso .souffle { animation: vie-simple 5s ease-in-out infinite; }
+.perso .grognon { animation-name: vie-grognon; animation-delay: -0.0s; }
+.perso .maladroit { animation-name: vie-maladroit; animation-delay: -1.7s; }
+.perso .caractere { animation-name: vie-caractere; animation-delay: -3.4s; }
+.perso .gourmand { animation-name: vie-gourmand; animation-delay: -0.1s; }
+.perso .gentil { animation-name: vie-gentil; animation-delay: -1.8s; }
+.perso .cuisinier { animation-name: vie-cuisinier; animation-delay: -3.5s; }
+.perso .sauvage { animation-name: vie-sauvage; animation-delay: -0.2s; }
+.perso .coquet { animation-name: vie-coquet; animation-delay: -1.9s; }
+.perso .farceur { animation-name: vie-farceur; animation-delay: -3.6s; }
+.perso .paresseux { animation-name: vie-paresseux; animation-delay: -0.3s; }
+.perso .calin { animation-name: vie-calin; animation-delay: -2.0s; }
+.perso .zinzin { animation-name: vie-zinzin; animation-delay: -3.7s; }
+/* carte : un seul geste, plus marqué, au survol ou à la sélection */
+.carte.geste .souffle { animation: geste-simple 1.5s ease-in-out; }
+.carte.geste .grognon { animation-name: geste-grognon; }
+.carte.geste .maladroit { animation-name: geste-maladroit; }
+.carte.geste .caractere { animation-name: geste-caractere; }
+.carte.geste .gourmand { animation-name: geste-gourmand; }
+.carte.geste .gentil { animation-name: geste-gentil; }
+.carte.geste .cuisinier { animation-name: geste-cuisinier; }
+.carte.geste .sauvage { animation-name: geste-sauvage; }
+.carte.geste .coquet { animation-name: geste-coquet; }
+.carte.geste .farceur { animation-name: geste-farceur; }
+.carte.geste .paresseux { animation-name: geste-paresseux; }
+.carte.geste .calin { animation-name: geste-calin; }
+.carte.geste .zinzin { animation-name: geste-zinzin; }
 .bascule { animation: bascule 2.2s ease-in-out infinite alternate; }
 .secoue { animation: secoue .5s ease-in-out infinite alternate; }
 .chute { animation: chute 2.2s ease-in infinite; }
@@ -76,7 +101,32 @@ dialog img { display: block; max-width: 100%; max-height: 62vh; margin: 14px aut
 .lum { animation: lueur 2.4s ease-in-out infinite alternate; }
 .lum.l1 { animation-delay: -.8s; } .lum.l2 { animation-delay: -1.6s; }
 .neige { animation: neige 9s ease-in-out infinite alternate; }
-@keyframes souffle { from { transform: rotate(-.5deg); } to { transform: rotate(.5deg) scaleY(1.012); } }
+@keyframes vie-simple { 0%, 100% { transform: none; } 25% { transform: skewX(-1.2deg); } 75% { transform: skewX(1.2deg); } }
+@keyframes vie-grognon { 0%, 100% { transform: none; } 30% { transform: skewX(1.2deg) scaleY(1.01); } 45% { transform: skewX(1.2deg) scaleY(.994); } 80% { transform: skewX(-1.2deg); } }
+@keyframes vie-maladroit { 0%, 100% { transform: none; } 20% { transform: skewX(-1.2deg); } 40% { transform: skewX(.8deg); } 55% { transform: skewX(-.6deg); } 75% { transform: skewX(1.2deg); } }
+@keyframes vie-caractere { 0%, 100% { transform: none; } 35% { transform: skewX(-1.2deg) scaleY(1.012); } 70% { transform: skewX(1.2deg) scaleY(1.012); } }
+@keyframes vie-gourmand { 0%, 100% { transform: none; } 20% { transform: skewX(-1.2deg); } 32% { transform: skewX(-1.2deg) scaleY(.99); } 44% { transform: skewX(-1.2deg); } 75% { transform: skewX(1.2deg); } }
+@keyframes vie-gentil { 0%, 100% { transform: none; } 25% { transform: skewX(-1.2deg) scaleY(1.01); } 50% { transform: scaleY(.994); } 75% { transform: skewX(1.2deg) scaleY(1.01); } }
+@keyframes vie-cuisinier { 0%, 100% { transform: none; } 20% { transform: skewX(1.2deg); } 40% { transform: skewX(-1.2deg); } 60% { transform: skewX(1.2deg); } 80% { transform: skewX(-1.2deg); } }
+@keyframes vie-sauvage { 0%, 100% { transform: none; } 30% { transform: skewX(1.2deg); } 60% { transform: skewX(1deg) scaleY(1.01); } 80% { transform: skewX(-1.2deg); } }
+@keyframes vie-coquet { 0%, 100% { transform: none; } 25% { transform: skewX(1.2deg); } 50% { transform: skewX(1.2deg) scaleY(1.012); } 75% { transform: skewX(-1.2deg); } }
+@keyframes vie-farceur { 0%, 100% { transform: none; } 25% { transform: skewX(-1.2deg); } 40% { transform: skewX(-1deg) scaleY(1.012); } 50% { transform: skewX(-1.2deg); } 80% { transform: skewX(1.2deg); } }
+@keyframes vie-paresseux { 0%, 100% { transform: none; } 45% { transform: skewX(1.2deg) scaleY(.988); } 60% { transform: skewX(1.2deg) scaleY(.988); } 80% { transform: skewX(-1.2deg); } }
+@keyframes vie-calin { 0%, 100% { transform: none; } 30% { transform: skewX(-1.2deg) scaleY(1.012); } 70% { transform: skewX(1.2deg) scaleY(.994); } }
+@keyframes vie-zinzin { 0%, 100% { transform: none; } 25% { transform: skewX(1.2deg); } 50% { transform: skewX(-1.2deg) scaleY(1.01); } 75% { transform: skewX(1.2deg); } }
+@keyframes geste-simple { 0%, 100% { transform: none; } 30% { transform: rotate(-3deg); } 70% { transform: rotate(3deg); } }
+@keyframes geste-grognon { 0%, 100% { transform: none; } 20% { transform: scale(1.03, .96); } 35% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } 65% { transform: rotate(-2deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes geste-maladroit { 0%, 100% { transform: none; } 20% { transform: rotate(-5deg); } 40% { transform: rotate(4deg); } 60% { transform: rotate(-3deg); } 80% { transform: rotate(2deg); } }
+@keyframes geste-caractere { 0%, 100% { transform: none; } 35% { transform: scale(1.03, 1.03); } 65% { transform: scale(1.03, 1.03) rotate(1.5deg); } }
+@keyframes geste-gourmand { 0%, 100% { transform: none; } 20% { transform: rotate(-2deg) scale(1.02, .97); } 40% { transform: rotate(-2deg); } 60% { transform: rotate(-2deg) scale(1.02, .97); } 80% { transform: rotate(-1deg); } }
+@keyframes geste-gentil { 0%, 100% { transform: none; } 25% { transform: translateY(-10px) rotate(-3deg); } 50% { transform: none; } 75% { transform: translateY(-10px) rotate(3deg); } }
+@keyframes geste-cuisinier { 0%, 100% { transform: none; } 17% { transform: skewX(4deg); } 34% { transform: skewX(-4deg); } 51% { transform: skewX(4deg); } 68% { transform: skewX(-4deg); } 85% { transform: skewX(2deg); } }
+@keyframes geste-sauvage { 0%, 100% { transform: none; } 25% { transform: scale(1.02, .95); } 45% { transform: translateY(-14px) scale(.99, 1.02); } 65% { transform: scale(1.02, .97); } 80% { transform: rotate(2deg); } }
+@keyframes geste-coquet { 0%, 100% { transform: none; } 25% { transform: scaleX(.6); } 50% { transform: scaleX(1) rotate(3deg); } 75% { transform: rotate(-3deg); } }
+@keyframes geste-farceur { 0%, 100% { transform: none; } 15% { transform: scale(1.03, .94); } 35% { transform: translateY(-14px) rotate(-4deg); } 55% { transform: scale(1.03, .95); } 75% { transform: translateY(-10px) rotate(4deg); } }
+@keyframes geste-paresseux { 0%, 100% { transform: none; } 40% { transform: rotate(4deg) scaleY(.96); } 65% { transform: rotate(5deg) scaleY(.95); } 80% { transform: rotate(-1.5deg); } }
+@keyframes geste-calin { 0%, 100% { transform: none; } 30% { transform: scale(1.06, 1.05); } 50% { transform: scale(.99, .98); } 70% { transform: scale(1.06, 1.05); } }
+@keyframes geste-zinzin { 0%, 100% { transform: none; } 15% { transform: rotate(-6deg); } 30% { transform: translateY(-14px) rotate(5deg); } 45% { transform: rotate(-6deg); } 60% { transform: translateY(-14px) rotate(5deg); } 80% { transform: rotate(-3deg); } }
 @keyframes bascule { from { transform: rotate(-7deg); } to { transform: rotate(6deg); } }
 @keyframes secoue { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
 @keyframes chute { 0% { transform: translateY(-14px); opacity: 0; } 25% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
